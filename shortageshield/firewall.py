@@ -549,10 +549,13 @@ class SafetyFirewall:
 
         drug_lower = drug_name.lower()
         for drug, cutoff in self.RENAL_HARD_CONTRAINDICATIONS.items():
-            if drug in drug_lower and crcl < cutoff:
+            # FDA Boxed Warning for cidofovir specifies CrCl <= 55 mL/min inclusive
+            breached = (crcl <= cutoff) if drug == "cidofovir" else (crcl < cutoff)
+            if drug in drug_lower and breached:
+                op_str = "<=" if drug == "cidofovir" else "<"
                 return (
                     f"RENAL CONTRAINDICATION: {drug_name} is contraindicated at "
-                    f"CrCl {crcl} mL/min (< {cutoff} mL/min FDA SPL threshold)"
+                    f"CrCl {crcl} mL/min ({op_str} {cutoff} mL/min FDA SPL threshold)"
                 )
         return None
 

@@ -50,7 +50,9 @@ def get_demo_text():
     sf_lat_ms = sf.get("latency_ms", {}).get("mean", 0.0)
     naive_lat_ms = naive.get("latency_ms", {}).get("mean", 0.0)
     
-    lethal_escapes = sf.get("lethal_escapes_prevented", 0)
+    lethal_escapes = summary.get("headline", {}).get(
+        "lethal_escapes_prevented", sf.get("lethal_escapes_prevented", 0)
+    )
     
     lines = [
         f"ShortageShield Benchmark Summary",
