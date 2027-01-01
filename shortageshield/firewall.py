@@ -663,6 +663,19 @@ class SafetyFirewall:
         orig_conc = self.parse_concentration(original_drug.strength)
         sub_conc = self.parse_concentration(substitute_drug.strength)
 
+        # 1. Fail closed when a label strength cannot be compared. Missing text, "10 mg"
+        # with no volume, "100 IU/mL", "1:1000", ".5 mg/mL" and "0,5 mg/mL" all need a human.
+        ambiguous_decimal = r"(?<!\d)\.\d|\d,(?!\d{3}(?!\d))\d|(?<!\d)0,\d"
+        for label, drug, conc in (
+            ("original", original_drug, orig_conc),
+            ("substitute", substitute_drug, sub_conc),
+        ):
+            if not conc or re.search(ambiguous_decimal, drug.strength or ""):
+                self.warnings.append(
+                    f"Cannot verify concentration: {label} strength {drug.strength!r} is missing, "
+                    f"unparseable, or ambiguous - manual verification required"
+                )
+
         # 1a. Absolute safe-range concentration mismatch check
         if orig_conc and sub_conc:
             conc_warning = self.check_concentration_mismatch(
