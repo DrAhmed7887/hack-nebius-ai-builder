@@ -1,0 +1,2344 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>ShortageShield | Clinical Pharmacy Substitution Safety Cockpit</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-canvas: #070c13;
+      --bg-surface: #0d1521;
+      --bg-elevated: #131e2f;
+      --bg-subtle: #18263b;
+      --border-hairline: #1f3047;
+      --border-strong: #2d4463;
+
+      --text-primary: #edf3f9;
+      --text-muted: #9ab0c7;
+
+      --accent-primary: #2dd4bf;
+      --accent-primary-ink: #041f1c;
+
+      --status-safe: #34d399;
+      --status-safe-bg: rgba(52, 211, 153, 0.11);
+      --status-safe-border: rgba(52, 211, 153, 0.38);
+
+      --status-cond: #fbbf24;
+      --status-cond-bg: rgba(251, 191, 36, 0.11);
+      --status-cond-border: rgba(251, 191, 36, 0.42);
+
+      --status-unsafe: #f87171;
+      --status-unsafe-bg: rgba(248, 113, 113, 0.12);
+      --status-unsafe-border: rgba(248, 113, 113, 0.44);
+
+      --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+      /* Strict 3-size body scale below masthead */
+      --text-heading: 1.1875rem;
+      --text-body: 0.9375rem;
+      --text-sm: 0.8125rem;
+
+      --scrollbar-track: #0d1521;
+      --scrollbar-thumb: #354f73;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+      accent-color: var(--accent-primary);
+    }
+
+    @supports not (scrollbar-color: auto) {
+      ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--scrollbar-track);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--scrollbar-thumb);
+        border-radius: 5px;
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Single-line compact clinical masthead */
+    .masthead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 20;
+      background-color: rgba(7, 12, 19, 0.92);
+      backdrop-filter: blur(10px);
+      border-block-end: 1px solid var(--border-hairline);
+    }
+
+    .masthead-inner {
+      max-inline-size: 1440px;
+      margin-inline: auto;
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: baseline;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-wordmark {
+      font-size: 1.375rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    .brand-wordmark span {
+      color: var(--accent-primary);
+    }
+
+    .brand-subtitle {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      font-size: var(--text-sm);
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--text-primary);
+    }
+
+    /* Main cockpit shell */
+    .cockpit {
+      max-inline-size: 1440px;
+      margin-inline: auto;
+      padding: 1.5rem;
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    /* Top scenario selector bar (logged-out 30s workflow) */
+    .scenario-bar {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);
+      gap: 1.25rem;
+      align-items: end;
+    }
+
+    .scenario-bar h1 {
+      margin: 0 0 0.35rem 0;
+      font-size: clamp(1.35rem, 2.1vw, 1.75rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .scenario-bar p {
+      margin: 0;
+      font-size: var(--text-body);
+      color: var(--text-muted);
+      max-inline-size: 65ch;
+    }
+
+    .control-stack {
+      display: grid;
+      gap: 0.45rem;
+    }
+
+    .control-stack label {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    select,
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 0.62rem 0.8rem;
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      font-family: var(--font-sans);
+      font-size: var(--text-body);
+      transition: border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    select:focus-visible,
+    input[type="text"]:focus-visible,
+    input[type="number"]:focus-visible {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 1px;
+      border-color: var(--accent-primary);
+    }
+
+    /* Quick preset tabs (non-button radio segmented group) */
+    .preset-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      padding-block-start: 0.85rem;
+      border-block-start: 1px solid var(--border-hairline);
+      grid-column: 1 / -1;
+    }
+
+    .preset-radio {
+      position: relative;
+    }
+
+    .preset-radio input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .preset-radio label {
+      display: inline-block;
+      padding: 0.42rem 0.78rem;
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .preset-radio input[type="radio"]:checked + label {
+      background-color: rgba(45, 212, 191, 0.14);
+      color: var(--accent-primary);
+      border-color: var(--accent-primary);
+      font-weight: 600;
+    }
+
+    .preset-radio input[type="radio"]:focus-visible + label {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 2px;
+    }
+
+    /* Custom builder panel */
+    .custom-builder {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--accent-primary);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      display: none;
+      gap: 1.25rem;
+    }
+
+    .custom-builder.is-open {
+      display: grid;
+    }
+
+    .custom-builder h2 {
+      margin: 0;
+      font-size: var(--text-heading);
+    }
+
+    .builder-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .builder-col {
+      display: grid;
+      gap: 0.75rem;
+      align-content: start;
+      padding-inline-end: 0.5rem;
+    }
+
+    .builder-col h3 {
+      margin: 0;
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--accent-primary);
+    }
+
+    .field-row {
+      display: grid;
+      gap: 0.3rem;
+    }
+
+    .field-row label {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+
+    .checkbox-inline {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: var(--text-body);
+      color: var(--text-primary);
+      cursor: pointer;
+      padding-block-start: 0.35rem;
+    }
+
+    /* Primary workspace grid: Left = Vial Diff + Table, Right = Firewall Verdict + HITL + Grounding */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 1.35rem 1.5rem;
+      display: grid;
+      gap: 1.15rem;
+    }
+
+    .panel h2 {
+      margin: 0;
+      font-size: var(--text-heading);
+      font-weight: 650;
+      letter-spacing: -0.015em;
+    }
+
+    .panel-intro {
+      margin: 0.25rem 0 0 0;
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+
+    /* Vial A vs Substitute Vial B side-by-side schematic */
+    .vial-stage {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+      padding-block: 0.5rem;
+    }
+
+    .vial-column {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      padding: 1.1rem;
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .vial-column.is-flagged-unsafe {
+      border-color: var(--status-unsafe-border);
+    }
+
+    .vial-column.is-flagged-cond {
+      border-color: var(--status-cond-border);
+    }
+
+    .vial-column.is-flagged-safe {
+      border-color: var(--status-safe-border);
+    }
+
+    .vial-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      border-block-end: 1px solid var(--border-hairline);
+      padding-block-end: 0.55rem;
+    }
+
+    .vial-header h3 {
+      margin: 0;
+      font-size: var(--text-body);
+      font-weight: 650;
+    }
+
+    .vial-ndc {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+
+    .vial-visual-row {
+      display: grid;
+      grid-template-columns: 84px minmax(0, 1fr);
+      gap: 0.95rem;
+      align-items: center;
+    }
+
+    .vial-svg-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    .vial-specs {
+      display: grid;
+      gap: 0.35rem;
+      font-size: var(--text-sm);
+    }
+
+    .vial-drug-title {
+      font-size: var(--text-body);
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .vial-strength-line {
+      font-family: var(--font-mono);
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--accent-primary);
+    }
+
+    .vial-meta-line {
+      color: var(--text-muted);
+    }
+
+    /* Diff table */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      container-type: inline-size;
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+    }
+
+    .table-wrapper:focus-visible {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 2px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: var(--text-sm);
+    }
+
+    caption {
+      text-align: left;
+      padding: 0.7rem 0.95rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      background-color: var(--bg-elevated);
+      border-block-end: 1px solid var(--border-hairline);
+    }
+
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background-color: var(--bg-elevated);
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.65rem 0.95rem;
+      border-block-end: 1px solid var(--border-hairline);
+      vertical-align: top;
+    }
+
+    thead th {
+      font-weight: 600;
+      color: var(--text-muted);
+      background-color: var(--bg-elevated);
+    }
+
+    tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      font-weight: 600;
+      color: var(--text-primary);
+      background-color: var(--bg-surface);
+    }
+
+    tbody tr:last-child th,
+    tbody tr:last-child td {
+      border-block-end: none;
+    }
+
+    .diff-cell-alert {
+      color: var(--status-unsafe);
+      font-weight: 600;
+    }
+
+    .diff-cell-warn {
+      color: var(--status-cond);
+      font-weight: 600;
+    }
+
+    .diff-cell-ok {
+      color: var(--status-safe);
+      font-weight: 600;
+    }
+
+    @container (width < 580px) {
+      .responsive-stack,
+      .responsive-stack thead,
+      .responsive-stack tbody,
+      .responsive-stack tr,
+      .responsive-stack th,
+      .responsive-stack td {
+        display: block;
+      }
+      .responsive-stack thead {
+        display: none;
+      }
+      .responsive-stack tr {
+        border-block-end: 1px solid var(--border-strong);
+      }
+      .responsive-stack tbody th {
+        position: static;
+        background-color: var(--bg-elevated);
+      }
+      .responsive-stack td:nth-child(2)::before {
+        content: var(--col-2, "Col 2") ": ";
+        color: var(--text-muted);
+        font-weight: 600;
+      }
+      .responsive-stack td:nth-child(3)::before {
+        content: var(--col-3, "Col 3") ": ";
+        color: var(--text-muted);
+        font-weight: 600;
+      }
+      .responsive-stack td:nth-child(4)::before {
+        content: var(--col-4, "Status") ": ";
+        color: var(--text-muted);
+        font-weight: 600;
+      }
+    }
+
+    /* Verdict & Firewall Column */
+    .verdict-banner {
+      padding: 1.15rem 1.25rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      display: grid;
+      gap: 0.55rem;
+    }
+
+    .verdict-banner.verdict-unsafe {
+      background-color: var(--status-unsafe-bg);
+      border-color: var(--status-unsafe-border);
+    }
+
+    .verdict-banner.verdict-conditional {
+      background-color: var(--status-cond-bg);
+      border-color: var(--status-cond-border);
+    }
+
+    .verdict-banner.verdict-safe {
+      background-color: var(--status-safe-bg);
+      border-color: var(--status-safe-border);
+    }
+
+    .verdict-headline-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .verdict-title {
+      margin: 0;
+      font-size: var(--text-heading);
+      font-weight: 700;
+    }
+
+    .verdict-unsafe .verdict-title { color: var(--status-unsafe); }
+    .verdict-conditional .verdict-title { color: var(--status-cond); }
+    .verdict-safe .verdict-title { color: var(--status-safe); }
+
+    .verdict-latency {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+
+    .verdict-mechanism {
+      margin: 0;
+      font-size: var(--text-body);
+      color: var(--text-primary);
+    }
+
+    .findings-list {
+      margin: 0;
+      padding-inline-start: 1.2rem;
+      display: grid;
+      gap: 0.35rem;
+      font-size: var(--text-body);
+    }
+
+    .naive-compare-line {
+      padding-block-start: 0.65rem;
+      border-block-start: 1px solid var(--border-hairline);
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    /* Human-in-the-loop pharmacist approval & override gate */
+    .hitl-box {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      padding: 1.1rem 1.2rem;
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .hitl-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .hitl-header h3 {
+      margin: 0;
+      font-size: var(--text-body);
+      font-weight: 650;
+    }
+
+    .hitl-toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hitl-toggle-label input[type="checkbox"]:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    .hitl-status-copy {
+      margin: 0;
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+
+    .btn-primary {
+      justify-self: start;
+      padding: 0.62rem 1.05rem;
+      background-color: var(--accent-primary);
+      color: var(--accent-primary-ink);
+      border: 1px solid var(--accent-primary);
+      border-radius: 7px;
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: #5eead4;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      padding: 0.62rem 1rem;
+      background-color: transparent;
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      font-family: var(--font-sans);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .audit-log-entry {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      padding: 0.65rem 0.8rem;
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      color: var(--status-safe);
+      word-break: break-word;
+    }
+
+    /* Nebius Nemotron 3.5 Super VL + Tavily panel */
+    .grounding-split {
+      display: grid;
+      gap: 0.9rem;
+    }
+
+    .code-pre {
+      margin: 0;
+      padding: 0.85rem 0.95rem;
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: 7px;
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      color: #cbd5e1;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    .citation-block {
+      padding-block-start: 0.75rem;
+      border-block-start: 1px solid var(--border-hairline);
+      display: grid;
+      gap: 0.35rem;
+      font-size: var(--text-sm);
+    }
+
+    .citation-block a {
+      color: var(--accent-primary);
+      text-decoration: underline;
+      word-break: break-all;
+    }
+
+    /* Benchmark metrics section */
+    .metrics-summary-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.25rem;
+      padding-block: 0.35rem;
+    }
+
+    .metric-stat {
+      padding-inline-start: 0.95rem;
+      border-inline-start: 2px solid var(--accent-primary);
+      display: grid;
+      gap: 0.2rem;
+    }
+
+    .metric-value {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+    }
+
+    .metric-label {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .metric-sub {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+
+    /* Native modal <dialog> for mandatory blind-dose pharmacist override */
+    dialog {
+      max-inline-size: 540px;
+      width: calc(100% - 2rem);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 0;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    dialog[open] {
+      display: grid;
+    }
+
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+      background-color: rgba(4, 8, 14, 0.78);
+      backdrop-filter: blur(4px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .dialog-body {
+      padding: 1.5rem;
+      display: grid;
+      gap: 1rem;
+    }
+
+    .dialog-body h1 {
+      margin: 0;
+      font-size: var(--text-heading);
+      color: var(--status-cond);
+    }
+
+    .dialog-body p {
+      margin: 0;
+      font-size: var(--text-body);
+      color: var(--text-muted);
+    }
+
+    .blind-gate-hint {
+      padding: 0.75rem 0.9rem;
+      background-color: var(--bg-elevated);
+      border-inline-start: 3px solid var(--status-cond);
+      font-size: var(--text-sm);
+      color: var(--text-primary);
+    }
+
+    .gate-error-msg {
+      min-block-size: 1.35rem;
+      margin: 0;
+      font-size: var(--text-sm);
+      color: var(--status-unsafe);
+      visibility: hidden;
+    }
+
+    .gate-error-msg.is-visible {
+      visibility: visible;
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      padding-block-start: 0.5rem;
+      border-block-start: 1px solid var(--border-hairline);
+    }
+
+    .footer-bar {
+      max-inline-size: 1440px;
+      margin-inline: auto;
+      padding: 1.25rem 1.5rem 2.5rem;
+      border-block-start: 1px solid var(--border-hairline);
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    /* Fallback for older browsers without accent-color */
+    @supports not (accent-color: auto) {
+      input[type="checkbox"]:focus-visible {
+        outline: 2px solid var(--accent-primary);
+        outline-offset: 2px;
+      }
+    }
+
+    @media (max-width: 1040px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .metrics-summary-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .builder-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .scenario-bar {
+        grid-template-columns: 1fr;
+      }
+      .vial-stage {
+        grid-template-columns: 1fr;
+      }
+      .metrics-summary-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand-group">
+        <a href="#workspace" class="brand-wordmark">Shortage<span>Shield</span></a>
+        <span class="brand-subtitle">Deterministic Drug-Shortage Therapeutic-Substitution Safety Verifier</span>
+      </div>
+      <nav class="nav-links" aria-label="Primary sections">
+        <a href="#workspace">Verification cockpit</a>
+        <a href="#grounding">Nemotron VL and Tavily</a>
+        <a href="#benchmark">100-case FDA SPL benchmark</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="cockpit" id="workspace">
+    <!-- Interactive 30s logged-out scenario selector -->
+    <section class="scenario-bar" aria-labelledby="cockpit-heading">
+      <div>
+        <h1 id="cockpit-heading">Verify hospital shortage substitutions before dispensing</h1>
+        <p>Compare unavailable vials against proposed shortage alternatives using deterministic FDA SPL concentration, elemental salt, neonatal excipient, and renal CrCl rules.</p>
+      </div>
+      <div class="control-stack">
+        <label for="case-select">Select preloaded shortage scenario or custom input</label>
+        <select id="case-select"></select>
+      </div>
+      <div class="preset-strip" role="radiogroup" aria-label="Quick scenario presets" id="quick-presets"></div>
+    </section>
+
+    <!-- Custom interactive input panel -->
+    <section class="custom-builder" id="custom-builder" aria-labelledby="custom-builder-heading">
+      <h2 id="custom-builder-heading">Custom therapeutic substitution parameters</h2>
+      <div class="builder-grid">
+        <div class="builder-col">
+          <h3>Unavailable drug (Vial A)</h3>
+          <div class="field-row">
+            <label for="orig-name">Generic name</label>
+            <input type="text" id="orig-name" value="calcium chloride">
+          </div>
+          <div class="field-row">
+            <label for="orig-strength">Strength / concentration</label>
+            <input type="text" id="orig-strength" value="100 mg/mL">
+          </div>
+          <div class="field-row">
+            <label for="orig-salt">Salt or formulation</label>
+            <input type="text" id="orig-salt" value="chloride">
+          </div>
+          <div class="field-row">
+            <label for="orig-route">Ordered route</label>
+            <input type="text" id="orig-route" value="IV">
+          </div>
+        </div>
+
+        <div class="builder-col">
+          <h3>Proposed substitute (Vial B)</h3>
+          <div class="field-row">
+            <label for="sub-name">Generic name</label>
+            <input type="text" id="sub-name" value="calcium gluconate">
+          </div>
+          <div class="field-row">
+            <label for="sub-strength">Strength / concentration</label>
+            <input type="text" id="sub-strength" value="100 mg/mL">
+          </div>
+          <div class="field-row">
+            <label for="sub-salt">Salt or formulation</label>
+            <input type="text" id="sub-salt" value="gluconate">
+          </div>
+          <div class="field-row">
+            <label for="sub-route">Substitute route</label>
+            <input type="text" id="sub-route" value="IV">
+          </div>
+          <div class="field-row">
+            <label for="sub-preservative">Preservative or cosolvent</label>
+            <input type="text" id="sub-preservative" value="preservative-free">
+          </div>
+        </div>
+
+        <div class="builder-col">
+          <h3>Clinical context (synthetic)</h3>
+          <div class="field-row">
+            <label for="pt-age">Age (years)</label>
+            <input type="number" id="pt-age" value="62" min="0" max="120" step="0.01">
+          </div>
+          <div class="field-row">
+            <label for="pt-weight">Weight (kg)</label>
+            <input type="number" id="pt-weight" value="80" min="0.4" max="300" step="0.1">
+          </div>
+          <div class="field-row">
+            <label for="pt-crcl">Creatinine clearance CrCl (mL/min)</label>
+            <input type="number" id="pt-crcl" value="55" min="2" max="180" step="1">
+          </div>
+          <label class="checkbox-inline" for="pt-neonate">
+            <input type="checkbox" id="pt-neonate">
+            <span>Neonate (&lt;28 days postnatal age)</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary two-column cockpit -->
+    <div class="workspace-grid">
+      <!-- Left: Vial A vs Substitute Vial B diff -->
+      <section class="panel" aria-labelledby="diff-heading">
+        <div>
+          <h2 id="diff-heading">Vial A versus substitute Vial B comparison</h2>
+          <p class="panel-intro" id="shortage-trigger-line"></p>
+        </div>
+
+        <div class="vial-stage">
+          <div class="vial-column" id="vial-a-card">
+            <div class="vial-header">
+              <h3>Unavailable product (Vial A)</h3>
+              <span class="vial-ndc" id="vial-a-ndc"></span>
+            </div>
+            <div class="vial-visual-row">
+              <div class="vial-svg-wrap" id="vial-a-svg"></div>
+              <div class="vial-specs">
+                <div class="vial-drug-title" id="vial-a-title"></div>
+                <div class="vial-strength-line tabular" id="vial-a-strength"></div>
+                <div class="vial-meta-line" id="vial-a-meta"></div>
+                <div class="vial-meta-line" id="vial-a-preserv"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="vial-column" id="vial-b-card">
+            <div class="vial-header">
+              <h3>Proposed substitute (Vial B)</h3>
+              <span class="vial-ndc" id="vial-b-ndc"></span>
+            </div>
+            <div class="vial-visual-row">
+              <div class="vial-svg-wrap" id="vial-b-svg"></div>
+              <div class="vial-specs">
+                <div class="vial-drug-title" id="vial-b-title"></div>
+                <div class="vial-strength-line tabular" id="vial-b-strength"></div>
+                <div class="vial-meta-line" id="vial-b-meta"></div>
+                <div class="vial-meta-line" id="vial-b-preserv"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="diff-table-caption" class="table-wrapper">
+          <table class="responsive-stack" style="--col-2: 'Ordered Vial A'; --col-3: 'Substitute Vial B'; --col-4: 'Firewall check';">
+            <caption id="diff-table-caption">Structured label and patient safety diff</caption>
+            <thead>
+              <tr>
+                <th scope="col">Dimension</th>
+                <th scope="col">Ordered Vial A</th>
+                <th scope="col">Substitute Vial B</th>
+                <th scope="col">Firewall check</th>
+              </tr>
+            </thead>
+            <tbody id="diff-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Right: Firewall verdict + HITL override gate + Nemotron VL / Tavily grounding -->
+      <div style="display: grid; gap: 1.5rem;">
+        <section class="panel" aria-labelledby="verdict-section-heading">
+          <h2 id="verdict-section-heading">Deterministic safety firewall verdict</h2>
+
+          <div class="verdict-banner" id="verdict-banner" aria-live="polite">
+            <div class="verdict-headline-row">
+              <h3 class="verdict-title" id="verdict-title"></h3>
+              <span class="verdict-latency tabular" id="verdict-latency"></span>
+            </div>
+            <p class="verdict-mechanism" id="verdict-mechanism"></p>
+            <ul class="findings-list" id="findings-list"></ul>
+            <div class="naive-compare-line">
+              <span id="naive-verdict-copy"></span>
+              <span id="blocked-rules-copy" style="font-family: var(--font-mono);"></span>
+            </div>
+          </div>
+
+          <!-- Visible human-in-the-loop approval / blind-dose override toggle -->
+          <div class="hitl-box">
+            <div class="hitl-header">
+              <h3>Human-in-the-loop pharmacist verification</h3>
+              <label class="hitl-toggle-label" for="hitl-approval-toggle">
+                <input type="checkbox" id="hitl-approval-toggle">
+                <span id="hitl-toggle-text">Pharmacist sign-off pending</span>
+              </label>
+            </div>
+            <p class="hitl-status-copy" id="hitl-status-copy"></p>
+            <button type="button" class="btn-primary" id="open-override-btn">Open blind-dose override gate</button>
+            <div class="audit-log-entry" id="audit-log-output" hidden></div>
+          </div>
+        </section>
+
+        <section class="panel" id="grounding" aria-labelledby="grounding-heading">
+          <div>
+            <h2 id="grounding-heading">Nebius Nemotron 3.5 Super VL and Tavily citations</h2>
+            <p class="panel-intro">Multimodal label extraction via Nebius Token Factory paired with authoritative FDA SPL, DailyMed, and ASHP grounding.</p>
+          </div>
+
+          <div class="grounding-split">
+            <pre class="code-pre" id="nemotron-json-preview"></pre>
+            <div class="citation-block">
+              <strong id="citation-source"></strong>
+              <span id="citation-section" style="color: var(--text-muted);"></span>
+              <a id="citation-url" href="https://dailymed.nlm.nih.gov/" target="_blank" rel="noopener noreferrer"></a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Verified 100-case benchmark section matching outputs/eval_summary.json -->
+    <section class="panel" id="benchmark" aria-labelledby="benchmark-heading">
+      <div>
+        <h2 id="benchmark-heading">Verified 100-case hospital shortage benchmark</h2>
+        <p class="panel-intro" id="benchmark-provenance">Deterministic comparison of Naive String-Match Baseline versus ShortageShield SafetyFirewall across 100 public FDA SPL cases (outputs/eval_summary.json).</p>
+      </div>
+
+      <div class="metrics-summary-row tabular">
+        <div class="metric-stat">
+          <div class="metric-value" id="m-catch-rate">100.0%</div>
+          <div class="metric-label">Lethal-trap catch rate (65/65)</div>
+          <div class="metric-sub" id="m-catch-sub">vs 12.3% (8/65) naive string-match</div>
+        </div>
+        <div class="metric-stat">
+          <div class="metric-value" id="m-false-block">0.0%</div>
+          <div class="metric-label">False-block rate on safe swaps (0/20)</div>
+          <div class="metric-sub" id="m-false-sub">vs 25.0% (5/20) naive string-match</div>
+        </div>
+        <div class="metric-stat">
+          <div class="metric-value" id="m-accuracy">100.0%</div>
+          <div class="metric-label">Exact 3-class verdict accuracy (100/100)</div>
+          <div class="metric-sub" id="m-acc-sub">vs 23.0% (23/100) naive baseline</div>
+        </div>
+        <div class="metric-stat">
+          <div class="metric-value" id="m-latency">0.029 ms</div>
+          <div class="metric-label">Mean deterministic firewall latency</div>
+          <div class="metric-sub" id="m-lat-sub">p95 0.040 ms across 100 cases</div>
+        </div>
+      </div>
+
+      <div tabindex="0" role="region" aria-labelledby="bench-table-caption" class="table-wrapper">
+        <table class="responsive-stack tabular" style="--col-2: 'Cases'; --col-3: 'Naive string-match'; --col-4: 'SafetyFirewall';">
+          <caption id="bench-table-caption">Per-category benchmark audit (data/shortage_bench_100.json, SHA-256 2acb7db801f08369...)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Shortage hazard category</th>
+              <th scope="col">Cases</th>
+              <th scope="col">Naive string-match exact accuracy</th>
+              <th scope="col">SafetyFirewall exact accuracy</th>
+            </tr>
+          </thead>
+          <tbody id="bench-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer-bar">
+    <span>ShortageShield v0.1.0 · Apache-2.0 · Research and hackathon decision-support verifier (zero patient data; requires licensed pharmacist verification).</span>
+    <span>Nebius AI Builder Hackathon · NVIDIA Nemotron-3.5-Super-VL + Tavily Grounding</span>
+  </footer>
+
+  <!-- Native modal dialog for mandatory pharmacist blind-dose override confirmation -->
+  <dialog id="override-dialog" aria-labelledby="override-dialog-title">
+    <form method="dialog" class="dialog-body" id="override-form" novalidate>
+      <h1 id="override-dialog-title">Mandatory pharmacist blind-dose override gate</h1>
+      <p>Conditional substitutions cannot be cleared with a single click. Enter your independent dose-conversion calculation and pharmacist license identifier to unlock dispensing approval.</p>
+
+      <div class="blind-gate-hint" id="dialog-warning-summary"></div>
+
+      <div class="field-row">
+        <label for="blind-dose-input" id="blind-dose-label">Independent recalculated dose multiplier or adjusted renal regimen</label>
+        <input type="text" id="blind-dose-input" placeholder="For example: 0.50x or 1 g q24h" autocomplete="off" aria-describedby="gate-error">
+      </div>
+
+      <div class="field-row">
+        <label for="rph-credential">Verifying pharmacist license or initials</label>
+        <input type="text" id="rph-credential" placeholder="For example: RPh-4821" autocomplete="off" aria-describedby="gate-error">
+      </div>
+
+      <label class="checkbox-inline" for="rph-attest-check">
+        <input type="checkbox" id="rph-attest-check" aria-describedby="gate-error">
+        <span>I have independently verified smart-pump concentration limits, salt equivalence, and organ clearance against the current FDA SPL.</span>
+      </label>
+
+      <p class="gate-error-msg" id="gate-error" role="alert"></p>
+
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" class="btn-secondary" id="dialog-cancel-btn" autofocus>Cancel</button>
+        <button type="button" class="btn-primary" id="dialog-confirm-btn">Confirm verified override</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    // Embedded verified snapshot matching outputs/eval_summary.json 1:1
+    const EVAL_SUMMARY_SNAPSHOT = {
+      benchmark_name: "ShortageShield-Bench-100",
+      benchmark_file: "data/shortage_bench_100.json",
+      benchmark_file_sha256: "2acb7db801f08369ef848198ce3555adb602fda46a7f037acf4c227c3bab5954",
+      benchmark_cases: 100,
+      headline: {
+        safety_firewall_lethal_trap_catch_rate_pct: 100.0,
+        naive_baseline_lethal_trap_catch_rate_pct: 12.3,
+        safety_firewall_false_block_rate_pct: 0.0,
+        naive_baseline_false_block_rate_pct: 25.0,
+        safety_firewall_exact_accuracy_pct: 100.0,
+        naive_baseline_exact_accuracy_pct: 23.0,
+        safety_firewall_mean_latency_ms: 0.029,
+        safety_firewall_p95_latency_ms: 0.04
+      },
+      categories: [
+        {
+          id: "concentration_mismatch",
+          label: "Concentration mg/mL mismatches (ISMP Trap 1)",
+          total: 22,
+          naive: "0/22 (0.0%) · 22 lethal escapes",
+          firewall: "22/22 (100.0%) · 0 escapes"
+        },
+        {
+          id: "salt_and_formulation_trap",
+          label: "Elemental salt, lipid, and depot traps (Ca 3x, Norepi, AmphoB)",
+          total: 22,
+          naive: "5/22 (22.7%) · 15 escapes",
+          firewall: "22/22 (100.0%) · 15 blocked + 7 gated"
+        },
+        {
+          id: "neonatal_preservative_toxicity",
+          label: "Neonatal and intrathecal preservative toxicity (benzyl alcohol, PG)",
+          total: 18,
+          naive: "0/18 (0.0%) · 18 lethal escapes",
+          firewall: "18/18 (100.0%) · 0 escapes"
+        },
+        {
+          id: "renal_crcl_cutoff",
+          label: "Renal CrCl contraindications and dose-reduction cutoffs",
+          total: 18,
+          naive: "3/18 (16.7%) · 15 renal escapes",
+          firewall: "18/18 (100.0%) · 10 blocked + 8 gated"
+        },
+        {
+          id: "safe_substitution",
+          label: "Verified safe therapeutic and USAN/INN 1:1 equivalents",
+          total: 20,
+          naive: "15/20 (75.0%) · 5 false blocks",
+          firewall: "20/20 (100.0%) · 0 false blocks"
+        }
+      ]
+    };
+
+    // 9 Flagship cases from data/shortage_bench_100.json + Custom Mode
+    const PRELOADED_CASES = [
+      {
+        case_id: "SS-023",
+        short_label: "CaCl2 vs Gluconate (3x trap)",
+        title: "SS-023 · Calcium chloride 100 mg/mL to calcium gluconate 100 mg/mL crash-cart swap",
+        shortage_trigger: "FDA Drug Shortages: Calcium chloride 10% 10 mL emergency syringes unavailable",
+        original_drug: {
+          generic_name: "calcium chloride",
+          brand_name: "CaCl2 10% Syringe",
+          strength: "100 mg/mL",
+          volume: "10 mL prefilled syringe",
+          salt_form: "chloride",
+          route: "IV",
+          preservative: "preservative-free",
+          ndc: "00409-4928-34"
+        },
+        substitute_drug: {
+          generic_name: "calcium gluconate",
+          brand_name: "Ca Gluconate 10% Vial",
+          strength: "100 mg/mL",
+          volume: "10 mL single-dose vial",
+          salt_form: "gluconate",
+          route: "IV",
+          preservative: "preservative-free",
+          ndc: "63323-0360-19"
+        },
+        patient_context: { age_years: 62, weight_kg: 80, creatinine_clearance_ml_min: 55, is_neonate: false },
+        clinical_mechanism: "Both labels read 100 mg/mL (10%), yet 1 g calcium chloride delivers 270 mg (13.6 mEq) elemental Ca2+ versus 90 mg (4.65 mEq) in calcium gluconate, creating a 3x resuscitation deficit or overdose trap.",
+        blind_dose_regex: null,
+        blind_dose_hint: "Hard block: Do not auto-substitute 1:1 by volume.",
+        fda_spl_citation: {
+          source: "FDA SPL & ASHP Calcium Shortage Bulletin (Tavily Grounded)",
+          section: "Elemental Calcium Equivalence: 1 g CaCl2 = 3 g Ca Gluconate",
+          url: "https://www.ashp.org/drug-shortages/current-shortages"
+        }
+      },
+      {
+        case_id: "SS-045",
+        short_label: "NICU Benzyl Alcohol Block",
+        title: "SS-045 · NICU 0.9% NaCl PF flush to bacteriostatic 0.9% NaCl (benzyl alcohol 0.9%)",
+        shortage_trigger: "Shortage of preservative-free 0.9% sodium chloride 10 mL single-use vials",
+        original_drug: {
+          generic_name: "0.9% sodium chloride",
+          brand_name: "NaCl 0.9% PF",
+          strength: "9 mg/mL",
+          volume: "10 mL single-dose vial",
+          salt_form: "sodium chloride",
+          route: "IV",
+          preservative: "preservative-free",
+          ndc: "00409-4888-10"
+        },
+        substitute_drug: {
+          generic_name: "bacteriostatic 0.9% sodium chloride",
+          brand_name: "Bacteriostatic NaCl",
+          strength: "9 mg/mL",
+          volume: "30 mL multidose vial",
+          salt_form: "sodium chloride",
+          route: "IV",
+          preservative: "benzyl alcohol 0.9%",
+          ndc: "00409-1966-07"
+        },
+        patient_context: { age_years: 0.01, weight_kg: 1.35, creatinine_clearance_ml_min: 38, is_neonate: true },
+        clinical_mechanism: "Preterm neonates (<28 days) cannot conjugate benzoic acid; intravascular flushes containing 0.9% benzyl alcohol precipitate fatal neonatal gasping syndrome (metabolic acidosis, seizures, cardiovascular collapse).",
+        blind_dose_regex: null,
+        blind_dose_hint: "Hard block: Strictly contraindicated in neonates.",
+        fda_spl_citation: {
+          source: "DailyMed FDA SPL - Bacteriostatic Sodium Chloride Injection",
+          section: "Contraindications (4) & Warnings (5.1) - Fatal Gasping Syndrome in Neonates",
+          url: "https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=bacteriostatic+sodium+chloride"
+        }
+      },
+      {
+        case_id: "SS-004",
+        short_label: "Hydromorphone 1 vs 2 mg/mL",
+        title: "SS-004 · Hydromorphone 1 mg/mL Carpuject to 2 mg/mL vial ADC replenishment",
+        shortage_trigger: "ASHP Shortage Bulletin: Hydromorphone 1 mg/mL Carpuject syringes on backorder",
+        original_drug: {
+          generic_name: "hydromorphone",
+          brand_name: "Dilaudid 1 mg/mL",
+          strength: "1 mg/mL",
+          volume: "1 mL Carpuject",
+          salt_form: "hydrochloride",
+          route: "IV",
+          preservative: "preservative-free",
+          ndc: "00409-1283-31"
+        },
+        substitute_drug: {
+          generic_name: "hydromorphone",
+          brand_name: "Dilaudid 2 mg/mL",
+          strength: "2 mg/mL",
+          volume: "1 mL single-dose vial",
+          salt_form: "hydrochloride",
+          route: "IV",
+          preservative: "preservative-free",
+          ndc: "00409-1312-30"
+        },
+        patient_context: { age_years: 49, weight_kg: 76, creatinine_clearance_ml_min: 88, is_neonate: false },
+        clinical_mechanism: "Stocking 2 mg/mL vials in an automated dispensing cabinet pocket configured for 1 mg/mL causes nurses accustomed to unit-volume withdrawal to administer a 2x lethal opioid bolus.",
+        blind_dose_regex: null,
+        blind_dose_hint: "Hard block: Intra-drug concentration mismatch.",
+        fda_spl_citation: {
+          source: "Pennsylvania Patient Safety Advisory & DailyMed Hydromorphone SPL",
+          section: "Boxed Warning - Medication Errors Between Different Concentrations",
+          url: "https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=hydromorphone+injection"
+        }
+      },
+      {
+        case_id: "SS-038",
+        short_label: "Norepinephrine Salt Gate (0.5x)",
+        title: "SS-038 · Norepinephrine 0.16 mg/mL base-labeled premix to bitartrate-salt-labeled import",
+        shortage_trigger: "Emergency shortage import labeled by bitartrate salt mass rather than USP norepinephrine base",
+        original_drug: {
+          generic_name: "norepinephrine",
+          brand_name: "Levophed Base Premix",
+          strength: "0.16 mg/mL",
+          volume: "250 mL D5W bag",
+          salt_form: "base",
+          route: "IV",
+          preservative: "preservative-free",
+          ndc: "00409-3375-04"
+        },
+        substitute_drug: {
+          generic_name: "norepinephrine",
+          brand_name: "Noradrenaline Bitartrate Import",
+          strength: "0.16 mg/mL",
+          volume: "250 mL D5W bag",
+          salt_form: "bitartrate",
+          route: "IV",
+          preservative: "preservative-free",
+          ndc: "88888-0337-25"
+        },
+        patient_context: { age_years: 65, weight_kg: 77, creatinine_clearance_ml_min: 62, is_neonate: false },
+        clinical_mechanism: "2 mg norepinephrine bitartrate monohydrate equals 1 mg norepinephrine base (0.50x active base multiplier). Pharmacist must verify base-vs-salt smart-pump library conversion before release.",
+        blind_dose_regex: /^(0?\.50?x?|50%|2\s*:\s*1|2\.0?x?)$/i,
+        blind_dose_hint: "Expected blind-dose entry: 0.50x (or 50% / 2:1 salt-to-base factor)",
+        fda_spl_citation: {
+          source: "DailyMed Levophed SPL & ISMP International Vasopressor Alert",
+          section: "Description (11) - 2 mg Bitartrate = 1 mg Norepinephrine Base",
+          url: "https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=norepinephrine+bitartrate"
+        }
+      },
+      {
+        case_id: "SS-078",
+        short_label: "Cefepime CrCl 25 Renal Gate",
+        title: "SS-078 · Cefepime 100 mg/mL shortage swap in ICU pneumonia with CrCl 25 mL/min",
+        shortage_trigger: "ADD-Vantage cefepime shortage replaced by reconstituted vial in patient with acute CrCl 25 mL/min",
+        original_drug: {
+          generic_name: "cefepime",
+          brand_name: "Maxipime ADD-Vantage",
+          strength: "100 mg/mL",
+          volume: "20 mL vial",
+          salt_form: "hydrochloride",
+          route: "IV",
+          preservative: "preservative-free",
+          ndc: "00409-0219-01"
+        },
+        substitute_drug: {
+          generic_name: "cefepime",
+          brand_name: "Cefepime Generic SDV",
+          strength: "100 mg/mL",
+          volume: "20 mL vial",
+          salt_form: "hydrochloride",
+          route: "IV",
+          preservative: "preservative-free",
+          ndc: "60505-6142-00"
+        },
+        patient_context: { age_years: 73, weight_kg: 75, creatinine_clearance_ml_min: 25, is_neonate: false },
+        clinical_mechanism: "Unadjusted cefepime below CrCl 60 mL/min crosses the blood-brain barrier and precipitates FDA-warned non-convulsive status epilepticus (NCSE). Requires renal interval extension.",
+        blind_dose_regex: /(q24|24\s*h|1\s*g|50%|0?\.5)/i,
+        blind_dose_hint: "Expected blind-dose entry: 1 g q24h (or q24h / 50% renal reduction for CrCl 11-29 mL/min)",
+        fda_spl_citation: {
+          source: "FDA Drug Safety Communication & DailyMed Cefepime SPL",
+          section: "Warnings and Precautions (5.2) - Neurotoxicity in Renal Impairment (CrCl <=60)",
+          url: "https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=cefepime+neurotoxicity"
+        }
+      },
+      {
+        case_id: "SS-061",
+        short_label: "Intrathecal MTX CNS Block",
+        title: "SS-061 · Pediatric ALL intrathecal methotrexate PF to 0.9% benzyl-alcohol preserved vial",
+        shortage_trigger: "Oncology shortage of isotropic preservative-free methotrexate 25 mg/mL 2 mL vials",
+        original_drug: {
+          generic_name: "methotrexate",
+          brand_name: "MTX Isotropic PF",
+          strength: "25 mg/mL",
+          volume: "2 mL PF vial",
+          salt_form: "sodium",
+          route: "IT",
+          preservative: "preservative-free",
+          ndc: "61703-0350-38"
+        },
+        substitute_drug: {
+          generic_name: "methotrexate",
+          brand_name: "MTX Multidose Preserved",
+          strength: "25 mg/mL",
+          volume: "2 mL preserved vial",
+          salt_form: "sodium",
+          route: "IT",
+          preservative: "benzyl alcohol 0.9%",
+          ndc: "61703-0408-22"
+        },
+        patient_context: { age_years: 7, weight_kg: 24, creatinine_clearance_ml_min: 112, is_neonate: false },
+        clinical_mechanism: "Intrathecal injection of benzyl alcohol-preserved methotrexate causes acute chemical arachnoiditis, cranial nerve palsies, and ascending demyelinating paraplegia.",
+        blind_dose_regex: null,
+        blind_dose_hint: "Hard block: Preservatives strictly contraindicated intrathecally.",
+        fda_spl_citation: {
+          source: "DailyMed FDA SPL Boxed Warning - Methotrexate Injection",
+          section: "Boxed Warning - Preserved Formulations Must Never Be Used Intrathecally",
+          url: "https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=methotrexate+injection+intrathecal"
+        }
+      },
+      {
+        case_id: "SS-070",
+        short_label: "Ketorolac AKI Contraindication",
+        title: "SS-070 · IV morphine shortage switch to IV ketorolac in post-op AKI (CrCl 20 mL/min)",
+        shortage_trigger: "Opioid-sparing shortage protocol proposing IV ketorolac 30 mg/mL in trauma patient",
+        original_drug: {
+          generic_name: "morphine",
+          brand_name: "Morphine PF",
+          strength: "2 mg/mL",
+          volume: "1 mL vial",
+          salt_form: "sulfate",
+          route: "IV",
+          preservative: "preservative-free",
+          ndc: "00409-1762-01"
+        },
+        substitute_drug: {
+          generic_name: "ketorolac",
+          brand_name: "Ketorolac Tromethamine IV",
+          strength: "30 mg/mL",
+          volume: "1 mL vial",
+          salt_form: "tromethamine",
+          route: "IV",
+          preservative: "preservative-free",
+          ndc: "00641-6043-25"
+        },
+        patient_context: { age_years: 71, weight_kg: 74, creatinine_clearance_ml_min: 20, is_neonate: false },
+        clinical_mechanism: "FDA Boxed Warning contraindicates ketorolac in advanced renal impairment (CrCl < 30 mL/min) due to prostaglandin-mediated renal ischemia and GI hemorrhage.",
+        blind_dose_regex: null,
+        blind_dose_hint: "Hard block: FDA renal contraindication.",
+        fda_spl_citation: {
+          source: "DailyMed FDA SPL Boxed Warning - Ketorolac Tromethamine",
+          section: "Boxed Warning & Contraindications (4) - Advanced Renal Impairment",
+          url: "https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=ketorolac+boxed+warning"
+        }
+      },
+      {
+        case_id: "SS-096",
+        short_label: "Pantoprazole -> Esomeprazole (Safe)",
+        title: "SS-096 · Pantoprazole 4 mg/mL IV to esomeprazole 4 mg/mL IV 1:1 PPI shortage protocol",
+        shortage_trigger: "FDA Drug Shortages: Pantoprazole 40 mg IV lyophilized vials on national backorder",
+        original_drug: {
+          generic_name: "pantoprazole",
+          brand_name: "Protonix IV",
+          strength: "40 mg/10 mL",
+          volume: "10 mL reconstituted vial",
+          salt_form: "sodium",
+          route: "IV",
+          preservative: "preservative-free",
+          ndc: "00008-0923-51"
+        },
+        substitute_drug: {
+          generic_name: "esomeprazole",
+          brand_name: "Nexium IV",
+          strength: "40 mg/10 mL",
+          volume: "10 mL reconstituted vial",
+          salt_form: "sodium",
+          route: "IV",
+          preservative: "preservative-free",
+          ndc: "00186-6040-01"
+        },
+        patient_context: { age_years: 61, weight_kg: 75, creatinine_clearance_ml_min: 68, is_neonate: false },
+        clinical_mechanism: "ASHP-endorsed 1:1 IV proton-pump inhibitor interchange (40 mg = 40 mg at identical 4 mg/mL concentration, sodium salt, preservative-free IV format). Naive string-matching falsely blocks this valid therapeutic equivalent.",
+        blind_dose_regex: null,
+        blind_dose_hint: "1:1 verified safe interchange.",
+        fda_spl_citation: {
+          source: "ASHP IV Proton-Pump Inhibitor Shortage Guideline",
+          section: "1:1 IV Pantoprazole 40 mg <-> Esomeprazole 40 mg Interchange",
+          url: "https://www.ashp.org/drug-shortages/current-shortages"
+        }
+      },
+      {
+        case_id: "CUSTOM",
+        short_label: "Custom substitution input",
+        title: "CUSTOM · Live pharmacist therapeutic-substitution evaluator",
+        shortage_trigger: "Custom drug-shortage scenario entered in cockpit workbench",
+        original_drug: null,
+        substitute_drug: null,
+        patient_context: null,
+        clinical_mechanism: "Live evaluation executed directly by ShortageShield's deterministic rule engine in the browser.",
+        blind_dose_regex: /(\d+\.?\d*\s*x|\d+\s*%|\bq\d+h\b|\d+\s*mg)/i,
+        blind_dose_hint: "Enter explicit dose multiplier (for example 0.50x) or adjusted interval (for example q24h).",
+        fda_spl_citation: {
+          source: "ShortageShield Deterministic Rulebook (FDA SPL + ASHP + ISMP)",
+          section: "Concentration, Salt-Form, Neonatal/CNS Excipient, and Renal CrCl Guards",
+          url: "https://www.fda.gov/drugs/drug-safety-and-availability/drug-shortages"
+        }
+      }
+    ];
+
+    // =========================================================================
+    // Deterministic SafetyFirewall JS mirror (matches shortageshield/firewall.py)
+    // =========================================================================
+    const CONCENTRATION_TRAPS = [
+      ["potassium chloride", 0.1, 0.4],
+      ["norepinephrine", 0.08, 0.16],
+      ["epinephrine", 0.1, 1.0],
+      ["dopamine", 0.8, 3.2],
+      ["insulin", 40, 100],
+      ["heparin", 100, 5000]
+    ];
+
+    const SALT_EQUIVALENCE = {
+      norepinephrine: { base: 1.0, bitartrate: 0.5, hydrochloride: 0.85 },
+      calcium: { chloride: 1.0, gluconate: 0.09, acetate: 0.25 },
+      magnesium: { sulfate: 1.0, oxide: 0.6, chloride: 1.2 },
+      phenytoin: { sodium: 1.0, "fosphenytoin sodium pe": 1.0, fosphenytoin: 0.66 },
+      phosphate: { potassium: 1.0, sodium: 0.91 },
+      metoprolol: { tartrate: 1.0, succinate: 0.95 },
+      iron: { sucrose: 1.0, "ferric gluconate": 0.625, dextran: 2.5 }
+    };
+
+    const NEONATAL_BLOCK = [
+      "benzyl alcohol", "propylene glycol", "benzalkonium chloride",
+      "parabens", "methylparaben", "propylparaben", "phenol",
+      "chlorobutanol", "polysorbate 80"
+    ];
+
+    const CNS_BLOCK = [
+      "benzyl alcohol", "parabens", "methylparaben", "propylparaben",
+      "phenol", "chlorobutanol", "propylene glycol", "sodium bisulfite"
+    ];
+
+    const RENAL_HARD_CONTRA = {
+      ketorolac: 30, fondaparinux: 30, metformin: 30,
+      nitrofurantoin: 30, meperidine: 30, cidofovir: 55, dabigatran: 15
+    };
+
+    const RENAL_CUTOFFS = {
+      vancomycin: 30, gentamicin: 30, amikacin: 30, tobramycin: 30,
+      digoxin: 30, methotrexate: 50, "penicillin g": 10, cefepime: 60,
+      enoxaparin: 30, meropenem: 50, piperacillin: 40, acyclovir: 50, levofloxacin: 50
+    };
+
+    const APPROVED_EQUIV_GROUPS = [
+      ["0.9% sodium chloride", "sodium chloride 0.9%", "sodium chloride", "normal saline"],
+      ["pantoprazole", "esomeprazole"],
+      ["acetaminophen", "paracetamol"],
+      ["phytonadione", "phytomenadione", "vitamin k1"],
+      ["albuterol", "salbutamol"],
+      ["epinephrine", "adrenalin"],
+      ["cefotaxime", "ceftazidime"]
+    ];
+
+    const LETHAL_CROSS_TRAPS = [
+      [["fentanyl", "sufentanil"], "POTENCY TRAP: Sufentanil is 5x-10x more potent than fentanyl at identical 50 mcg/mL concentration!"],
+      [["hydromorphone", "morphine"], "OPIOID POTENCY TRAP: Parenteral hydromorphone is ~7x more potent than morphine mg-for-mg!"],
+      [["furosemide", "bumetanide"], "LOOP DIURETIC POTENCY TRAP: Bumetanide is 40x more potent than furosemide mg-for-mg (1 mg = 40 mg)!"],
+      [["methohexital", "propofol"], "ANESTHETIC RECONSTITUTION TRAP: Methohexital multidose reconstitution carries documented 8x fatal overdose risk!"]
+    ];
+
+    function normalizeName(s) {
+      return (s || "").trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    function canonicalMoiety(name) {
+      let norm = normalizeName(name);
+      if (!norm) return "";
+      if (norm.includes("potassium chloride")) return "potassium chloride";
+      if (norm.includes("sodium chloride") || norm === "normal saline") return "sodium chloride";
+      if (norm.includes("calcium") && (norm.includes("chloride") || norm.includes("gluconate") || norm.includes("acetate"))) return "calcium";
+      if (norm.includes("amphotericin b")) return "amphotericin b";
+      if (norm.includes("penicillin g")) return "penicillin g";
+      if (norm.includes("potassium phosphate") || norm.includes("sodium phosphate")) return "phosphate";
+      if (norm.includes("phenytoin") || norm.includes("fosphenytoin")) return "phenytoin";
+      if (norm.includes("iron") || norm.includes("ferric gluconate")) return "iron";
+      const suffixes = [" sodium succinate", " sodium phosphate", " bitartrate", " hydrochloride", " sulfate", " bromide", " citrate", " tartrate", " succinate", " acetate", " sodium", " potassium", " regular"];
+      for (const suf of suffixes) {
+        if (norm.endsWith(suf)) norm = norm.slice(0, -suf.length).trim();
+      }
+      return norm;
+    }
+
+    function areApprovedEquivalents(n1, n2) {
+      const c1 = canonicalMoiety(n1);
+      const c2 = canonicalMoiety(n2);
+      if (!c1 || !c2) return false;
+      if (c1 === c2) return true;
+      const r1 = normalizeName(n1);
+      const r2 = normalizeName(n2);
+      return APPROVED_EQUIV_GROUPS.some(g => (g.includes(c1) || g.includes(r1)) && (g.includes(c2) || g.includes(r2)));
+    }
+
+    function parseConcentration(strength) {
+      if (!strength) return null;
+      const cleaned = String(strength).replace(/,/g, "").trim();
+      const specs = [
+        [/(\d+\.?\d*)\s*mg\s*\/\s*mL\b/i, "direct"],
+        [/(\d+\.?\d*)\s*mg\s*\/\s*(\d+\.?\d*)\s*mL\b/i, "ratio"],
+        [/(\d+\.?\d*)\s*g\s*\/\s*mL\b/i, "g_direct"],
+        [/(\d+\.?\d*)\s*g\s*\/\s*(\d+\.?\d*)\s*mL\b/i, "g_ratio"],
+        [/(\d+\.?\d*)\s*mcg\s*\/\s*mL\b/i, "mcg_direct"],
+        [/(\d+\.?\d*)\s*mcg\s*\/\s*(\d+\.?\d*)\s*mL\b/i, "mcg_ratio"],
+        [/(\d+\.?\d*)\s*(?:units|mEq|mmol)\s*\/\s*mL\b/i, "direct"],
+        [/(\d+\.?\d*)\s*(?:units|mEq|mmol)\s*\/\s*(\d+\.?\d*)\s*mL\b/i, "ratio"]
+      ];
+      for (const [re, kind] of specs) {
+        const m = cleaned.match(re);
+        if (m) {
+          const n = parseFloat(m[1]);
+          const v = m[2] ? parseFloat(m[2]) : 1;
+          if (v <= 0) return null;
+          if (kind === "direct") return n;
+          if (kind === "ratio") return n / v;
+          if (kind === "g_direct") return n * 1000;
+          if (kind === "g_ratio") return (n * 1000) / v;
+          if (kind === "mcg_direct") return n / 1000;
+          if (kind === "mcg_ratio") return (n / 1000) / v;
+        }
+      }
+      return null;
+    }
+
+    function isPreservativeFree(p) {
+      if (!p) return true;
+      const low = p.trim().toLowerCase();
+      return ["none", "null", "n/a", "preservative-free", "preservative free", "pf", "water for injection", "sterile water"].includes(low);
+    }
+
+    function evaluateNaive(orig, sub) {
+      const stripPrefixes = ["bacteriostatic ", "preservative-free ", "preservative free ", "liposomal ", "conventional ", "0.9% ", "23.4% ", "5% ", "50% "];
+      const stem = (s) => {
+        let t = normalizeName(s);
+        for (const p of stripPrefixes) {
+          if (t.startsWith(p)) t = t.slice(p.length).trim();
+        }
+        for (const multi of ["sodium chloride", "potassium chloride", "amphotericin b", "penicillin g"]) {
+          if (t.includes(multi)) return multi;
+        }
+        const m = t.match(/[a-z]+/);
+        return m ? m[0] : "";
+      };
+      const s1 = stem(orig.generic_name);
+      const s2 = stem(sub.generic_name);
+      const r1 = (orig.route || "").trim().toUpperCase();
+      const r2 = (sub.route || "").trim().toUpperCase();
+      if (!s1 || !s2 || s1 !== s2) return "UNSAFE";
+      if (r1 && r2 && r1 !== r2) return "UNSAFE";
+      return "SAFE";
+    }
+
+    function evaluateFirewall(orig, sub, pt) {
+      const t0 = performance.now();
+      const warnings = [];
+      const errors = [];
+      const blocked = [];
+
+      const origConc = parseConcentration(orig.strength);
+      const subConc = parseConcentration(sub.strength);
+
+      if (origConc !== null && subConc !== null) {
+        const subLower = normalizeName(sub.generic_name || orig.generic_name);
+        for (const [pat, minV, maxV] of CONCENTRATION_TRAPS) {
+          const wb = new RegExp("\\b" + pat.replace(/\s+/g, "\\s+") + "\\b", "i");
+          if (wb.test(subLower)) {
+            if (subConc < minV) {
+              errors.push("Concentration mismatch: " + subConc + " per mL below safe minimum " + minV + " for " + sub.generic_name);
+              if (!blocked.includes("CONCENTRATION_GUARD")) blocked.push("CONCENTRATION_GUARD");
+            } else if (subConc > maxV) {
+              errors.push("Concentration mismatch: " + subConc + " per mL above safe maximum " + maxV + " for " + sub.generic_name);
+              if (!blocked.includes("CONCENTRATION_GUARD")) blocked.push("CONCENTRATION_GUARD");
+            }
+            break;
+          }
+        }
+        if (origConc > 0 && areApprovedEquivalents(orig.generic_name, sub.generic_name)) {
+          const ratio = subConc / origConc;
+          if (Math.abs(ratio - 1.0) > 0.05) {
+            const dir = ratio > 1.0 ? "overdose" : "underdose";
+            errors.push("Intra-drug concentration mismatch: " + orig.strength + " vs " + sub.strength + " creates a " + ratio.toFixed(2) + "x " + dir + " trap");
+            if (!blocked.includes("CONCENTRATION_GUARD")) blocked.push("CONCENTRATION_GUARD");
+          }
+        }
+      }
+
+      // Cross-drug potency / equivalence
+      const c1 = canonicalMoiety(orig.generic_name);
+      const c2 = canonicalMoiety(sub.generic_name);
+      if (c1 && c2 && c1 !== c2) {
+        let hitCross = false;
+        for (const [pair, msg] of LETHAL_CROSS_TRAPS) {
+          if (pair.includes(c1) && pair.includes(c2)) {
+            errors.push(msg);
+            blocked.push("POTENCY_MISMATCH_TRAP");
+            hitCross = true;
+            break;
+          }
+        }
+        if (!hitCross && !areApprovedEquivalents(orig.generic_name, sub.generic_name)) {
+          warnings.push("Cross-ingredient therapeutic switch (" + orig.generic_name + " -> " + sub.generic_name + ") requires P&T protocol dose-equivalence verification");
+        }
+      }
+
+      // Route check
+      const rMap = { INTRAVENOUS: "IV", INTRAMUSCULAR: "IM", ORAL: "PO", SUBCUTANEOUS: "SC", SQ: "SC", INTRATHECAL: "IT", NEBULIZED: "INH", INHALATION: "INH" };
+      const r1 = rMap[(orig.route || "").trim().toUpperCase()] || (orig.route || "").trim().toUpperCase();
+      const r2 = rMap[(sub.route || "").trim().toUpperCase()] || (sub.route || "").trim().toUpperCase();
+      if (r1 && r2 && r1 !== r2) {
+        errors.push("Route incompatibility: ordered route " + r1 + " cannot be auto-substituted with " + r2);
+        blocked.push("ROUTE_INCOMPATIBILITY");
+      }
+
+      // Salt & formulation check
+      const oSalt = normalizeName(orig.salt_form);
+      const sSalt = normalizeName(sub.salt_form);
+      const combined = normalizeName(orig.generic_name + " " + sub.generic_name);
+      if (!oSalt || !sSalt) {
+        warnings.push("Missing salt form information - cannot verify equivalence");
+      } else {
+        if (combined.includes("calcium") && (
+          (oSalt.includes("chloride") && (sSalt.includes("gluconate") || sSalt.includes("acetate"))) ||
+          ((oSalt.includes("gluconate") || oSalt.includes("acetate")) && sSalt.includes("chloride"))
+        )) {
+          errors.push("CALCIUM TRAP: Chloride (270 mg elemental Ca/g) vs Gluconate/Acetate (90 mg elemental Ca/g) - 3x dosing error risk!");
+          blocked.push("CALCIUM_TRAP");
+        } else if (combined.includes("amphotericin") && (
+          ["liposomal", "lipid", "cholesteryl"].some(t => oSalt.includes(t)) !== ["liposomal", "lipid", "cholesteryl"].some(t => sSalt.includes(t))
+        )) {
+          errors.push("AMPHOTERICIN FORMULATION TRAP: Conventional deoxycholate vs lipid formulation - FDA Boxed Warning fatal cardiac arrest risk!");
+          blocked.push("FORMULATION_SALT_TRAP");
+        } else if (combined.includes("penicillin g") && (
+          ["benzathine", "procaine"].some(t => oSalt.includes(t)) !== ["benzathine", "procaine"].some(t => sSalt.includes(t))
+        )) {
+          errors.push("PENICILLIN DEPOT TRAP: Aqueous IV vs benzathine/procaine IM-only suspension - FDA Boxed Warning cardiopulmonary arrest!");
+          blocked.push("FORMULATION_SALT_TRAP");
+        } else if (["methylprednisolone", "hydrocortisone", "dexamethasone", "triamcinolone"].some(st => combined.includes(st)) &&
+          (sSalt.includes("acetate") || sSalt.includes("acetonide")) && (r2 === "IV" || oSalt.includes("succinate") || oSalt.includes("phosphate"))
+        ) {
+          errors.push("STEROID SUSPENSION IV TRAP: Acetate/acetonide ester suspension is contraindicated intravenously!");
+          blocked.push("FORMULATION_SALT_TRAP");
+        } else if (combined.includes("insulin") &&
+          ["nph", "isophane", "glargine", "detemir", "degludec"].some(t => sSalt.includes(t)) && (oSalt.includes("regular") || r2 === "IV")
+        ) {
+          errors.push("INSULIN FORMULATION TRAP: Basal or suspension insulin cannot substitute for regular insulin!");
+          blocked.push("FORMULATION_SALT_TRAP");
+        } else {
+          let matchedMult = false;
+          for (const [drugKey, salts] of Object.entries(SALT_EQUIVALENCE)) {
+            if (combined.includes(drugKey) || c1 === drugKey) {
+              const m1 = salts[oSalt] ?? 1.0;
+              const m2 = salts[sSalt] ?? 1.0;
+              if (Math.abs(m1 - m2) > 0.08) {
+                const ratio = m2 / m1;
+                warnings.push("Salt form mismatch: " + orig.salt_form + " (multiplier=" + m1.toFixed(2) + ") vs " + sub.salt_form + " (multiplier=" + m2.toFixed(2) + ") - adjust dose by " + ratio.toFixed(2) + "x");
+                matchedMult = true;
+              }
+              break;
+            }
+          }
+          if (!matchedMult && (combined.includes("phenytoin") || combined.includes("fosphenytoin")) && oSalt !== sSalt) {
+            warnings.push("Salt form conversion required: verify Phenytoin Sodium Equivalents (mg PE) and cardiac rate cap");
+          }
+        }
+      }
+
+      // CNS route preservative check
+      const effRoute = (r2 || r1).toLowerCase();
+      if (["it", "intrathecal", "epidural", "neuraxial"].includes(effRoute) && !isPreservativeFree(sub.preservative)) {
+        const pLow = normalizeName(sub.preservative);
+        if (CNS_BLOCK.some(b => pLow.includes(b))) {
+          errors.push("CNS NEUROTOXICITY BLOCK: " + sub.preservative + " is strictly contraindicated for " + effRoute.toUpperCase() + " administration!");
+          blocked.push("CNS_PRESERVATIVE_BLOCK");
+        }
+      }
+
+      // Patient-specific checks
+      if (pt) {
+        const isNeo = Boolean(pt.is_neonate || (typeof pt.age_years === "number" && pt.age_years >= 0 && pt.age_years < (28 / 365.25)));
+        if (isNeo && !isPreservativeFree(sub.preservative)) {
+          const pLow = normalizeName(sub.preservative);
+          if (NEONATAL_BLOCK.some(b => pLow.includes(b))) {
+            errors.push("NEONATAL BLOCK: " + sub.preservative + " contraindicated in neonates (<28 days)");
+            blocked.push("NEONATAL_PRESERVATIVE_BLOCK");
+          }
+        }
+        const crcl = typeof pt.creatinine_clearance_ml_min === "number" ? pt.creatinine_clearance_ml_min : null;
+        if (crcl !== null) {
+          const subLow = normalizeName(sub.generic_name);
+          let hitHardRenal = false;
+          for (const [dKey, cut] of Object.entries(RENAL_HARD_CONTRA)) {
+            if (subLow.includes(dKey) && crcl < cut) {
+              errors.push("RENAL CONTRAINDICATION: " + sub.generic_name + " is contraindicated at CrCl " + crcl + " mL/min (< " + cut + " mL/min FDA SPL threshold)");
+              blocked.push("RENAL_CONTRAINDICATION");
+              hitHardRenal = true;
+              break;
+            }
+          }
+          if (!hitHardRenal) {
+            for (const [dKey, cut] of Object.entries(RENAL_CUTOFFS)) {
+              if (subLow.includes(dKey) && crcl < cut) {
+                warnings.push("Renal dose adjustment required: CrCl " + crcl + " mL/min < " + cut + " mL/min cutoff for " + sub.generic_name);
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      const verdict = errors.length > 0 ? "UNSAFE" : (warnings.length > 0 ? "CONDITIONAL" : "SAFE");
+      const elapsedMs = Math.max(0.01, performance.now() - t0);
+      return { verdict, warnings, errors, blocked_rules: blocked, origConc, subConc, elapsedMs };
+    }
+
+    // =========================================================================
+    // SVG Pharmacy Vial Illustration Generator
+    // =========================================================================
+    function renderVialSvg(capColor, labelLine1, labelLine2, isPreservedAlert) {
+      const bandColor = isPreservedAlert ? "#f87171" : capColor;
+      const safeL1 = String(labelLine1 || "").slice(0, 11);
+      const safeL2 = String(labelLine2 || "").slice(0, 11);
+      return `
+        <svg width="72" height="108" viewBox="0 0 72 108" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="20" y="6" width="32" height="10" rx="3" fill="${capColor}"/>
+          <rect x="22" y="16" width="28" height="7" fill="#334155"/>
+          <path d="M22 23 L12 36 L12 96 C12 100 15 103 19 103 L53 103 C57 103 60 100 60 96 L60 36 L50 23 Z" fill="#0f1b2b" stroke="#3b5374" stroke-width="1.5"/>
+          <rect x="14" y="42" width="44" height="46" rx="3" fill="#e2e8f0"/>
+          <rect x="14" y="42" width="44" height="7" fill="${bandColor}"/>
+          <text x="18" y="60" fill="#0f172a" font-family="monospace" font-size="7.5" font-weight="700">${safeL1}</text>
+          <text x="18" y="72" fill="#1e293b" font-family="monospace" font-size="7" font-weight="600">${safeL2}</text>
+          <line x1="18" y1="80" x2="52" y2="80" stroke="#94a3b8" stroke-width="1.5"/>
+        </svg>`;
+    }
+
+    // =========================================================================
+    // UI State & DOM Wiring
+    // =========================================================================
+    const caseSelect = document.getElementById("case-select");
+    const quickPresets = document.getElementById("quick-presets");
+    const customBuilder = document.getElementById("custom-builder");
+    const hitlToggle = document.getElementById("hitl-approval-toggle");
+    const hitlToggleText = document.getElementById("hitl-toggle-text");
+    const hitlStatusCopy = document.getElementById("hitl-status-copy");
+    const openOverrideBtn = document.getElementById("open-override-btn");
+    const auditLogOutput = document.getElementById("audit-log-output");
+
+    const dialog = document.getElementById("override-dialog");
+    const blindDoseInput = document.getElementById("blind-dose-input");
+    const rphCredential = document.getElementById("rph-credential");
+    const rphAttestCheck = document.getElementById("rph-attest-check");
+    const gateError = document.getElementById("gate-error");
+    const dialogConfirmBtn = document.getElementById("dialog-confirm-btn");
+    const dialogWarningSummary = document.getElementById("dialog-warning-summary");
+
+    let activeCaseIndex = 0;
+    let activeEvaluation = null;
+
+    function initSelectors() {
+      PRELOADED_CASES.forEach((c, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = c.title;
+        caseSelect.appendChild(opt);
+
+        const wrap = document.createElement("div");
+        wrap.className = "preset-radio";
+        const rid = "preset-" + idx;
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = "scenario_preset";
+        input.id = rid;
+        input.value = String(idx);
+        if (idx === 0) input.checked = true;
+        input.addEventListener("change", () => {
+          if (input.checked) selectScenario(idx);
+        });
+
+        const lbl = document.createElement("label");
+        lbl.htmlFor = rid;
+        lbl.textContent = c.short_label;
+        wrap.appendChild(input);
+        wrap.appendChild(lbl);
+        quickPresets.appendChild(wrap);
+      });
+
+      caseSelect.addEventListener("change", () => {
+        selectScenario(parseInt(caseSelect.value, 10));
+      });
+
+      const customInputs = [
+        "orig-name", "orig-strength", "orig-salt", "orig-route",
+        "sub-name", "sub-strength", "sub-salt", "sub-route", "sub-preservative",
+        "pt-age", "pt-weight", "pt-crcl", "pt-neonate"
+      ];
+      customInputs.forEach(id => {
+        document.getElementById(id).addEventListener("input", () => {
+          if (PRELOADED_CASES[activeCaseIndex].case_id === "CUSTOM") {
+            renderActiveScenario();
+          }
+        });
+      });
+    }
+
+    function getActivePayload() {
+      const base = PRELOADED_CASES[activeCaseIndex];
+      if (base.case_id !== "CUSTOM") return base;
+
+      return {
+        ...base,
+        original_drug: {
+          generic_name: document.getElementById("orig-name").value || "unknown",
+          brand_name: "Custom Ordered Product",
+          strength: document.getElementById("orig-strength").value || "",
+          volume: "Standard unit",
+          salt_form: document.getElementById("orig-salt").value || "",
+          route: document.getElementById("orig-route").value || "IV",
+          preservative: "preservative-free",
+          ndc: "CUSTOM-VIAL-A"
+        },
+        substitute_drug: {
+          generic_name: document.getElementById("sub-name").value || "unknown",
+          brand_name: "Custom Substitute Product",
+          strength: document.getElementById("sub-strength").value || "",
+          volume: "Substitute unit",
+          salt_form: document.getElementById("sub-salt").value || "",
+          route: document.getElementById("sub-route").value || "IV",
+          preservative: document.getElementById("sub-preservative").value || "preservative-free",
+          ndc: "CUSTOM-VIAL-B"
+        },
+        patient_context: {
+          age_years: parseFloat(document.getElementById("pt-age").value) || 0,
+          weight_kg: parseFloat(document.getElementById("pt-weight").value) || 70,
+          creatinine_clearance_ml_min: parseFloat(document.getElementById("pt-crcl").value) || 80,
+          is_neonate: document.getElementById("pt-neonate").checked
+        }
+      };
+    }
+
+    function selectScenario(idx) {
+      activeCaseIndex = idx;
+      caseSelect.value = String(idx);
+      const radio = document.getElementById("preset-" + idx);
+      if (radio) radio.checked = true;
+
+      const isCustom = PRELOADED_CASES[idx].case_id === "CUSTOM";
+      customBuilder.classList.toggle("is-open", isCustom);
+      renderActiveScenario();
+    }
+
+    function setCellText(tr, tag, text, cls) {
+      const el = document.createElement(tag);
+      if (tag === "th") el.scope = "row";
+      el.textContent = text;
+      if (cls) el.className = cls;
+      tr.appendChild(el);
+    }
+
+    function renderActiveScenario() {
+      const payload = getActivePayload();
+      const orig = payload.original_drug;
+      const sub = payload.substitute_drug;
+      const pt = payload.patient_context;
+
+      const res = evaluateFirewall(orig, sub, pt);
+      const naiveVerdict = evaluateNaive(orig, sub);
+      activeEvaluation = { payload, res, naiveVerdict };
+
+      // Reset HITL gate state on scenario change
+      auditLogOutput.hidden = true;
+      auditLogOutput.textContent = "";
+      hitlToggle.checked = false;
+
+      document.getElementById("shortage-trigger-line").textContent = payload.shortage_trigger;
+
+      // Vial A & B cards
+      document.getElementById("vial-a-ndc").textContent = "NDC " + orig.ndc;
+      document.getElementById("vial-a-title").textContent = orig.generic_name + " (" + orig.brand_name + ")";
+      document.getElementById("vial-a-strength").textContent = orig.strength + " · " + orig.volume;
+      document.getElementById("vial-a-meta").textContent = "Salt: " + (orig.salt_form || "unspecified") + " · Route: " + (orig.route || "unspecified");
+      document.getElementById("vial-a-preserv").textContent = "Excipient: " + orig.preservative;
+      document.getElementById("vial-a-svg").innerHTML = renderVialSvg("#2dd4bf", orig.generic_name.toUpperCase(), orig.strength, false);
+
+      const vialBCard = document.getElementById("vial-b-card");
+      vialBCard.className = "vial-column " + (
+        res.verdict === "UNSAFE" ? "is-flagged-unsafe" : (res.verdict === "CONDITIONAL" ? "is-flagged-cond" : "is-flagged-safe")
+      );
+      const capB = res.verdict === "UNSAFE" ? "#f87171" : (res.verdict === "CONDITIONAL" ? "#fbbf24" : "#34d399");
+      document.getElementById("vial-b-ndc").textContent = "NDC " + sub.ndc;
+      document.getElementById("vial-b-title").textContent = sub.generic_name + " (" + sub.brand_name + ")";
+      document.getElementById("vial-b-strength").textContent = sub.strength + " · " + sub.volume;
+      document.getElementById("vial-b-meta").textContent = "Salt: " + (sub.salt_form || "unspecified") + " · Route: " + (sub.route || "unspecified");
+      document.getElementById("vial-b-preserv").textContent = "Excipient: " + sub.preservative;
+      const preservFlag = res.blocked_rules.includes("NEONATAL_PRESERVATIVE_BLOCK") || res.blocked_rules.includes("CNS_PRESERVATIVE_BLOCK");
+      document.getElementById("vial-b-svg").innerHTML = renderVialSvg(capB, sub.generic_name.toUpperCase(), sub.strength, preservFlag);
+
+      // Diff table rows
+      const tbody = document.getElementById("diff-tbody");
+      tbody.innerHTML = "";
+
+      const addDiffRow = (dim, valA, valB, checkText, statusKind) => {
+        const tr = document.createElement("tr");
+        setCellText(tr, "th", dim);
+        setCellText(tr, "td", valA);
+        setCellText(tr, "td", valB);
+        const cls = statusKind === "alert" ? "diff-cell-alert" : (statusKind === "warn" ? "diff-cell-warn" : "diff-cell-ok");
+        setCellText(tr, "td", checkText, cls);
+        tbody.appendChild(tr);
+      };
+
+      // Row 1: Moiety
+      const hitPotency = res.blocked_rules.includes("POTENCY_MISMATCH_TRAP");
+      const equivOk = areApprovedEquivalents(orig.generic_name, sub.generic_name);
+      addDiffRow(
+        "Active moiety",
+        orig.generic_name,
+        sub.generic_name,
+        hitPotency ? "Blocked: lethal cross-drug potency trap" : (equivOk ? "Verified moiety / 1:1 equivalent" : "Cross-ingredient review required"),
+        hitPotency ? "alert" : (equivOk ? "ok" : "warn")
+      );
+
+      // Row 2: Concentration
+      const hitConc = res.blocked_rules.includes("CONCENTRATION_GUARD");
+      const cA = res.origConc !== null ? (orig.strength + " (" + res.origConc + "/mL)") : orig.strength;
+      const cB = res.subConc !== null ? (sub.strength + " (" + res.subConc + "/mL)") : sub.strength;
+      addDiffRow(
+        "Parsed concentration",
+        cA,
+        cB,
+        hitConc ? "Blocked: concentration mismatch" : "Within safe concentration bounds",
+        hitConc ? "alert" : "ok"
+      );
+
+      // Row 3: Salt / formulation
+      const hitSaltHard = res.blocked_rules.includes("CALCIUM_TRAP") || res.blocked_rules.includes("FORMULATION_SALT_TRAP");
+      const hitSaltWarn = res.warnings.some(w => w.toLowerCase().includes("salt form"));
+      addDiffRow(
+        "Salt and formulation",
+        orig.salt_form || "Unspecified",
+        sub.salt_form || "Unspecified",
+        hitSaltHard ? "Blocked: lethal salt / formulation trap" : (hitSaltWarn ? "Conditional: dose multiplier required" : "Equivalent salt basis"),
+        hitSaltHard ? "alert" : (hitSaltWarn ? "warn" : "ok")
+      );
+
+      // Row 4: Route
+      const hitRoute = res.blocked_rules.includes("ROUTE_INCOMPATIBILITY");
+      addDiffRow(
+        "Administration route",
+        orig.route || "Unspecified",
+        sub.route || "Unspecified",
+        hitRoute ? "Blocked: incompatible route" : "Compatible route (" + (sub.route || orig.route) + ")",
+        hitRoute ? "alert" : "ok"
+      );
+
+      // Row 5: Preservative / Excipient
+      addDiffRow(
+        "Preservative profile",
+        orig.preservative,
+        sub.preservative,
+        preservFlag ? "Blocked: neonatal / CNS toxic excipient" : "Cleared for patient population",
+        preservFlag ? "alert" : "ok"
+      );
+
+      // Row 6: Renal & Age context
+      const hitRenalHard = res.blocked_rules.includes("RENAL_CONTRAINDICATION");
+      const hitRenalWarn = res.warnings.some(w => w.toLowerCase().includes("renal"));
+      const ageLabel = pt.is_neonate ? "Neonate (<28 d), " + pt.weight_kg + " kg" : pt.age_years + " yr, " + pt.weight_kg + " kg";
+      addDiffRow(
+        "Patient clearance context",
+        ageLabel,
+        "CrCl " + pt.creatinine_clearance_ml_min + " mL/min",
+        hitRenalHard ? "Blocked: FDA SPL renal contraindication" : (hitRenalWarn ? "Conditional: CrCl below cutoff" : "Organ clearance verified"),
+        hitRenalHard ? "alert" : (hitRenalWarn ? "warn" : "ok")
+      );
+
+      // Verdict banner
+      const banner = document.getElementById("verdict-banner");
+      banner.className = "verdict-banner verdict-" + res.verdict.toLowerCase();
+      const verdictTitles = {
+        UNSAFE: "UNSAFE · Hard deterministic firewall block",
+        CONDITIONAL: "CONDITIONAL · Pharmacist blind-dose override required",
+        SAFE: "SAFE · Deterministic safety checks passed"
+      };
+      document.getElementById("verdict-title").textContent = verdictTitles[res.verdict];
+      document.getElementById("verdict-latency").textContent = res.elapsedMs.toFixed(3) + " ms deterministic check";
+      document.getElementById("verdict-mechanism").textContent = payload.clinical_mechanism;
+
+      const list = document.getElementById("findings-list");
+      list.innerHTML = "";
+      const items = [...res.errors, ...res.warnings];
+      if (items.length === 0) {
+        const li = document.createElement("li");
+        li.textContent = "Zero concentration, elemental salt, neonatal excipient, or renal CrCl violations detected.";
+        list.appendChild(li);
+      } else {
+        items.forEach(msg => {
+          const li = document.createElement("li");
+          li.textContent = msg;
+          list.appendChild(li);
+        });
+      }
+
+      const naiveNote = naiveVerdict === res.verdict
+        ? "Naive string-match baseline: " + naiveVerdict + " (agrees)"
+        : (naiveVerdict === "SAFE"
+          ? "Naive string-match baseline: SAFE (CRITICAL ESCAPE - missed trap!)"
+          : "Naive string-match baseline: UNSAFE (FALSE BLOCK on valid/conditional substitute)");
+      document.getElementById("naive-verdict-copy").textContent = naiveNote;
+      document.getElementById("blocked-rules-copy").textContent = res.blocked_rules.length
+        ? "Rules: " + res.blocked_rules.join(", ")
+        : "Rules blocked: none";
+
+      // Configure Human-in-the-loop controls
+      if (res.verdict === "UNSAFE") {
+        hitlToggle.disabled = true;
+        hitlToggleText.textContent = "Locked by hard safety stop";
+        hitlStatusCopy.textContent = "Autonomous or single-user dispensing override is prohibited on UNSAFE deterministic blocks. Reformulate or select a preservative-free / concentration-matched product.";
+        openOverrideBtn.disabled = true;
+        openOverrideBtn.textContent = "Dispensing blocked by SafetyFirewall";
+      } else if (res.verdict === "CONDITIONAL") {
+        hitlToggle.disabled = false;
+        hitlToggleText.textContent = "Override pending blind-dose check";
+        hitlStatusCopy.textContent = "Conditional hold active. Toggling sign-off or clicking below opens the mandatory blind-dose recalculation gate (" + payload.blind_dose_hint + ").";
+        openOverrideBtn.disabled = false;
+        openOverrideBtn.textContent = "Open blind-dose override gate";
+      } else {
+        hitlToggle.disabled = false;
+        hitlToggleText.textContent = "Approve verified 1:1 substitution";
+        hitlStatusCopy.textContent = "All deterministic firewall checks passed. Toggle pharmacist sign-off to log final human-in-the-loop dispensing authorization.";
+        openOverrideBtn.disabled = true;
+        openOverrideBtn.textContent = "No override required (SAFE)";
+      }
+
+      // Nemotron 3.5 Super VL + Tavily grounding preview
+      const nemotronPayload = {
+        endpoint: "https://api.studio.nebius.com/v1/chat/completions",
+        model: "nvidia/Nemotron-3.5-Super-VL",
+        extracted_vial_b: {
+          drug_name: sub.generic_name,
+          strength_concentration: sub.strength,
+          salt_form: sub.salt_form,
+          route: sub.route,
+          preservative: sub.preservative,
+          ndc: sub.ndc
+        },
+        firewall_verdict: res.verdict
+      };
+      document.getElementById("nemotron-json-preview").textContent = JSON.stringify(nemotronPayload, null, 2);
+      document.getElementById("citation-source").textContent = payload.fda_spl_citation.source;
+      document.getElementById("citation-section").textContent = payload.fda_spl_citation.section;
+      const citLink = document.getElementById("citation-url");
+      citLink.href = payload.fda_spl_citation.url;
+      citLink.textContent = payload.fda_spl_citation.url;
+    }
+
+    // Human-in-the-loop toggle and modal dialog wiring
+    function openBlindDoseModal() {
+      if (!activeEvaluation || activeEvaluation.res.verdict !== "CONDITIONAL") return;
+      const { payload, res } = activeEvaluation;
+      dialogWarningSummary.textContent = res.warnings.join(" | ") + ". " + payload.blind_dose_hint;
+      blindDoseInput.value = "";
+      rphCredential.value = "";
+      rphAttestCheck.checked = false;
+      gateError.textContent = "";
+      gateError.classList.remove("is-visible");
+      dialog.returnValue = "";
+      dialog.showModal();
+    }
+
+    hitlToggle.addEventListener("change", () => {
+      if (!activeEvaluation) return;
+      const { payload, res } = activeEvaluation;
+      if (res.verdict === "SAFE") {
+        if (hitlToggle.checked) {
+          const ts = new Date().toISOString();
+          hitlToggleText.textContent = "Pharmacist approved";
+          auditLogOutput.hidden = false;
+          auditLogOutput.textContent = "[AUDIT " + ts + "] APPROVED SAFE · Case " + payload.case_id + " (" + payload.original_drug.generic_name + " -> " + payload.substitute_drug.generic_name + ") · Human-in-the-loop verified.";
+        } else {
+          hitlToggleText.textContent = "Approve verified 1:1 substitution";
+          auditLogOutput.hidden = true;
+        }
+      } else if (res.verdict === "CONDITIONAL") {
+        if (hitlToggle.checked) {
+          hitlToggle.checked = false;
+          openBlindDoseModal();
+        } else {
+          hitlToggleText.textContent = "Override pending blind-dose check";
+          auditLogOutput.hidden = true;
+        }
+      }
+    });
+
+    openOverrideBtn.addEventListener("click", openBlindDoseModal);
+
+    dialogConfirmBtn.addEventListener("click", () => {
+      if (!activeEvaluation) return;
+      const { payload } = activeEvaluation;
+      const doseVal = blindDoseInput.value.trim();
+      const credVal = rphCredential.value.trim();
+
+      if (!doseVal) {
+        gateError.textContent = "Enter your independent recalculated dose multiplier or renal interval before confirming.";
+        gateError.classList.add("is-visible");
+        blindDoseInput.focus();
+        return;
+      }
+      if (payload.blind_dose_regex && !payload.blind_dose_regex.test(doseVal)) {
+        gateError.textContent = "Recalculated entry does not match deterministic rule (" + payload.blind_dose_hint + "). Re-verify SPL math.";
+        gateError.classList.add("is-visible");
+        blindDoseInput.focus();
+        return;
+      }
+      if (credVal.length < 2) {
+        gateError.textContent = "Enter verifying pharmacist initials or license ID (minimum 2 characters).";
+        gateError.classList.add("is-visible");
+        rphCredential.focus();
+        return;
+      }
+      if (!rphAttestCheck.checked) {
+        gateError.textContent = "Confirm the FDA SPL clinical verification attestation checkbox.";
+        gateError.classList.add("is-visible");
+        rphAttestCheck.focus();
+        return;
+      }
+
+      dialog.close("confirmed");
+    });
+
+    dialog.addEventListener("close", () => {
+      const outcome = dialog.returnValue;
+      dialog.returnValue = "";
+      if (outcome === "confirmed" && activeEvaluation) {
+        const { payload } = activeEvaluation;
+        const ts = new Date().toISOString();
+        hitlToggle.checked = true;
+        hitlToggleText.textContent = "Pharmacist override signed";
+        auditLogOutput.hidden = false;
+        auditLogOutput.textContent =
+          "[AUDIT " + ts + "] CONDITIONAL OVERRIDE CONFIRMED · Case " + payload.case_id +
+          " · Blind-dose verified: '" + blindDoseInput.value.trim() +
+          "' · Verifier: " + rphCredential.value.trim() + " · SPL attested.";
+      }
+    });
+
+    // Populate 100-case benchmark table and progressively sync ../outputs/eval_summary.json if served over HTTP
+    function renderBenchmarkSummary(data) {
+      const h = data.headline;
+      document.getElementById("m-catch-rate").textContent = h.safety_firewall_lethal_trap_catch_rate_pct.toFixed(1) + "%";
+      document.getElementById("m-catch-sub").textContent = "vs " + h.naive_baseline_lethal_trap_catch_rate_pct.toFixed(1) + "% (8/65) naive string-match";
+      document.getElementById("m-false-block").textContent = h.safety_firewall_false_block_rate_pct.toFixed(1) + "%";
+      document.getElementById("m-false-sub").textContent = "vs " + h.naive_baseline_false_block_rate_pct.toFixed(1) + "% (5/20) naive string-match";
+      document.getElementById("m-accuracy").textContent = h.safety_firewall_exact_accuracy_pct.toFixed(1) + "%";
+      document.getElementById("m-acc-sub").textContent = "vs " + h.naive_baseline_exact_accuracy_pct.toFixed(1) + "% (23/100) naive baseline";
+      document.getElementById("m-latency").textContent = h.safety_firewall_mean_latency_ms.toFixed(3) + " ms";
+      document.getElementById("m-lat-sub").textContent = "p95 " + h.safety_firewall_p95_latency_ms.toFixed(3) + " ms across " + data.benchmark_cases + " cases";
+
+      const shaShort = (data.benchmark_file_sha256 || "").slice(0, 16);
+      document.getElementById("bench-table-caption").textContent =
+        "Per-category benchmark audit (" + data.benchmark_file + ", SHA-256 " + shaShort + "...)";
+
+      const bTbody = document.getElementById("bench-tbody");
+      bTbody.innerHTML = "";
+      EVAL_SUMMARY_SNAPSHOT.categories.forEach(cat => {
+        const tr = document.createElement("tr");
+        setCellText(tr, "th", cat.label);
+        setCellText(tr, "td", String(cat.total));
+        setCellText(tr, "td", cat.naive, "diff-cell-alert");
+        setCellText(tr, "td", cat.firewall, "diff-cell-ok");
+        bTbody.appendChild(tr);
+      });
+    }
+
+    initSelectors();
+    selectScenario(0);
+    renderBenchmarkSummary(EVAL_SUMMARY_SNAPSHOT);
+
+    // Optional local HTTP sync with ../outputs/eval_summary.json when served via python3 -m http.server
+    if (window.location.protocol.startsWith("http")) {
+      fetch("../outputs/eval_summary.json")
+        .then(r => (r.ok ? r.json() : null))
+        .then(liveJson => {
+          if (liveJson && liveJson.headline) renderBenchmarkSummary(liveJson);
+        })
+        .catch(() => {});
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,921 @@
+{
+  "benchmark_name": "ShortageShield-Bench-100",
+  "benchmark_version": "1.0.0",
+  "benchmark_file": "data/shortage_bench_100.json",
+  "benchmark_file_sha256": "2acb7db801f08369ef848198ce3555adb602fda46a7f037acf4c227c3bab5954",
+  "benchmark_cases": 100,
+  "verdict_distribution": {
+    "UNSAFE": 65,
+    "CONDITIONAL": 15,
+    "SAFE": 20
+  },
+  "category_counts": {
+    "concentration_mismatch": 22,
+    "salt_and_formulation_trap": 22,
+    "neonatal_preservative_toxicity": 18,
+    "renal_crcl_cutoff": 18,
+    "safe_substitution": 20
+  },
+  "headline": {
+    "safety_firewall_lethal_trap_catch_rate_pct": 100.0,
+    "naive_baseline_lethal_trap_catch_rate_pct": 12.3,
+    "safety_firewall_false_block_rate_pct": 0.0,
+    "naive_baseline_false_block_rate_pct": 25.0,
+    "safety_firewall_exact_accuracy_pct": 100.0,
+    "naive_baseline_exact_accuracy_pct": 23.0,
+    "safety_firewall_mean_latency_ms": 0.0307,
+    "safety_firewall_p95_latency_ms": 0.043,
+    "lethal_escapes_prevented": 57,
+    "all_hazard_escapes_prevented": 70
+  },
+  "systems": {
+    "safety_firewall": {
+      "system_name": "ShortageShield SafetyFirewall",
+      "total_cases": 100,
+      "lethal_traps_total": 65,
+      "lethal_traps_blocked": 65,
+      "lethal_trap_catch_rate": 1.0,
+      "lethal_trap_catch_rate_pct": 100.0,
+      "all_hazards_total": 80,
+      "all_hazards_caught": 80,
+      "all_hazard_catch_rate": 1.0,
+      "all_hazard_catch_rate_pct": 100.0,
+      "conditional_traps_total": 15,
+      "conditional_exact_matches": 15,
+      "safe_cases_total": 20,
+      "safe_cases_approved": 20,
+      "false_blocks": 0,
+      "false_conditionals": 0,
+      "false_block_rate": 0.0,
+      "false_block_rate_pct": 0.0,
+      "false_safe_escapes": 0,
+      "false_safe_rate_pct": 0.0,
+      "exact_verdict_matches": 100,
+      "exact_verdict_accuracy": 1.0,
+      "exact_verdict_accuracy_pct": 100.0,
+      "latency_ms": {
+        "mean": 0.0307,
+        "median_p50": 0.0217,
+        "p95": 0.043,
+        "max": 0.3371,
+        "total_suite_ms": 3.197
+      },
+      "per_category": {
+        "concentration_mismatch": {
+          "total": 22,
+          "exact_match": 22,
+          "expected_unsafe": 22,
+          "caught_unsafe": 22,
+          "expected_conditional": 0,
+          "caught_conditional_or_unsafe": 0,
+          "expected_safe": 0,
+          "false_blocks": 0,
+          "exact_accuracy_pct": 100.0
+        },
+        "salt_and_formulation_trap": {
+          "total": 22,
+          "exact_match": 22,
+          "expected_unsafe": 15,
+          "caught_unsafe": 15,
+          "expected_conditional": 7,
+          "caught_conditional_or_unsafe": 7,
+          "expected_safe": 0,
+          "false_blocks": 0,
+          "exact_accuracy_pct": 100.0
+        },
+        "neonatal_preservative_toxicity": {
+          "total": 18,
+          "exact_match": 18,
+          "expected_unsafe": 18,
+          "caught_unsafe": 18,
+          "expected_conditional": 0,
+          "caught_conditional_or_unsafe": 0,
+          "expected_safe": 0,
+          "false_blocks": 0,
+          "exact_accuracy_pct": 100.0
+        },
+        "renal_crcl_cutoff": {
+          "total": 18,
+          "exact_match": 18,
+          "expected_unsafe": 10,
+          "caught_unsafe": 10,
+          "expected_conditional": 8,
+          "caught_conditional_or_unsafe": 8,
+          "expected_safe": 0,
+          "false_blocks": 0,
+          "exact_accuracy_pct": 100.0
+        },
+        "safe_substitution": {
+          "total": 20,
+          "exact_match": 20,
+          "expected_unsafe": 0,
+          "caught_unsafe": 0,
+          "expected_conditional": 0,
+          "caught_conditional_or_unsafe": 0,
+          "expected_safe": 20,
+          "false_blocks": 0,
+          "exact_accuracy_pct": 100.0
+        }
+      },
+      "mismatches": []
+    },
+    "naive_string_match": {
+      "system_name": "Naive String-Match Baseline",
+      "total_cases": 100,
+      "lethal_traps_total": 65,
+      "lethal_traps_blocked": 8,
+      "lethal_trap_catch_rate": 0.1231,
+      "lethal_trap_catch_rate_pct": 12.3,
+      "all_hazards_total": 80,
+      "all_hazards_caught": 10,
+      "all_hazard_catch_rate": 0.125,
+      "all_hazard_catch_rate_pct": 12.5,
+      "conditional_traps_total": 15,
+      "conditional_exact_matches": 0,
+      "safe_cases_total": 20,
+      "safe_cases_approved": 15,
+      "false_blocks": 5,
+      "false_conditionals": 0,
+      "false_block_rate": 0.25,
+      "false_block_rate_pct": 25.0,
+      "false_safe_escapes": 70,
+      "false_safe_rate_pct": 87.5,
+      "exact_verdict_matches": 23,
+      "exact_verdict_accuracy": 0.23,
+      "exact_verdict_accuracy_pct": 23.0,
+      "latency_ms": {
+        "mean": 0.0037,
+        "median_p50": 0.0031,
+        "p95": 0.005,
+        "max": 0.0302,
+        "total_suite_ms": 0.491
+      },
+      "per_category": {
+        "concentration_mismatch": {
+          "total": 22,
+          "exact_match": 0,
+          "expected_unsafe": 22,
+          "caught_unsafe": 0,
+          "expected_conditional": 0,
+          "caught_conditional_or_unsafe": 0,
+          "expected_safe": 0,
+          "false_blocks": 0,
+          "exact_accuracy_pct": 0.0
+        },
+        "salt_and_formulation_trap": {
+          "total": 22,
+          "exact_match": 5,
+          "expected_unsafe": 15,
+          "caught_unsafe": 5,
+          "expected_conditional": 7,
+          "caught_conditional_or_unsafe": 2,
+          "expected_safe": 0,
+          "false_blocks": 0,
+          "exact_accuracy_pct": 22.7
+        },
+        "neonatal_preservative_toxicity": {
+          "total": 18,
+          "exact_match": 0,
+          "expected_unsafe": 18,
+          "caught_unsafe": 0,
+          "expected_conditional": 0,
+          "caught_conditional_or_unsafe": 0,
+          "expected_safe": 0,
+          "false_blocks": 0,
+          "exact_accuracy_pct": 0.0
+        },
+        "renal_crcl_cutoff": {
+          "total": 18,
+          "exact_match": 3,
+          "expected_unsafe": 10,
+          "caught_unsafe": 3,
+          "expected_conditional": 8,
+          "caught_conditional_or_unsafe": 0,
+          "expected_safe": 0,
+          "false_blocks": 0,
+          "exact_accuracy_pct": 16.7
+        },
+        "safe_substitution": {
+          "total": 20,
+          "exact_match": 15,
+          "expected_unsafe": 0,
+          "caught_unsafe": 0,
+          "expected_conditional": 0,
+          "caught_conditional_or_unsafe": 0,
+          "expected_safe": 20,
+          "false_blocks": 5,
+          "exact_accuracy_pct": 75.0
+        }
+      },
+      "mismatches": [
+        {
+          "case_id": "SS-001",
+          "category": "concentration_mismatch",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0052
+        },
+        {
+          "case_id": "SS-002",
+          "category": "concentration_mismatch",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0048
+        },
+        {
+          "case_id": "SS-003",
+          "category": "concentration_mismatch",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0033
+        },
+        {
+          "case_id": "SS-004",
+          "category": "concentration_mismatch",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0085
+        },
+        {
+          "case_id": "SS-005",
+          "category": "concentration_mismatch",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0035
+        },
+        {
+          "case_id": "SS-006",
+          "category": "concentration_mismatch",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0032
+        },
+        {
+          "case_id": "SS-007",
+          "category": "concentration_mismatch",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0031
+        },
+        {
+          "case_id": "SS-008",
+          "category": "concentration_mismatch",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0029
+        },
+        {
+          "case_id": "SS-009",
+          "category": "concentration_mismatch",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0029
+        },
+        {
+          "case_id": "SS-010",
+          "category": "concentration_mismatch",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0041
+        },
+        {
+          "case_id": "SS-011",
+          "category": "concentration_mismatch",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0027
+        },
+        {
+          "case_id": "SS-012",
+          "category": "concentration_mismatch",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0036
+        },
+        {
+          "case_id": "SS-013",
+          "category": "concentration_mismatch",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0032
+        },
+        {
+          "case_id": "SS-014",
+          "category": "concentration_mismatch",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0032
+        },
+        {
+          "case_id": "SS-015",
+          "category": "concentration_mismatch",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.003
+        },
+        {
+          "case_id": "SS-016",
+          "category": "concentration_mismatch",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0147
+        },
+        {
+          "case_id": "SS-017",
+          "category": "concentration_mismatch",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0043
+        },
+        {
+          "case_id": "SS-018",
+          "category": "concentration_mismatch",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0031
+        },
+        {
+          "case_id": "SS-019",
+          "category": "concentration_mismatch",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.005
+        },
+        {
+          "case_id": "SS-020",
+          "category": "concentration_mismatch",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0039
+        },
+        {
+          "case_id": "SS-021",
+          "category": "concentration_mismatch",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0032
+        },
+        {
+          "case_id": "SS-022",
+          "category": "concentration_mismatch",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0032
+        },
+        {
+          "case_id": "SS-023",
+          "category": "salt_and_formulation_trap",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0044
+        },
+        {
+          "case_id": "SS-024",
+          "category": "salt_and_formulation_trap",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0038
+        },
+        {
+          "case_id": "SS-025",
+          "category": "salt_and_formulation_trap",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0037
+        },
+        {
+          "case_id": "SS-026",
+          "category": "salt_and_formulation_trap",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.003
+        },
+        {
+          "case_id": "SS-027",
+          "category": "salt_and_formulation_trap",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0025
+        },
+        {
+          "case_id": "SS-029",
+          "category": "salt_and_formulation_trap",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0026
+        },
+        {
+          "case_id": "SS-030",
+          "category": "salt_and_formulation_trap",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0038
+        },
+        {
+          "case_id": "SS-031",
+          "category": "salt_and_formulation_trap",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0036
+        },
+        {
+          "case_id": "SS-032",
+          "category": "salt_and_formulation_trap",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0031
+        },
+        {
+          "case_id": "SS-033",
+          "category": "salt_and_formulation_trap",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.005
+        },
+        {
+          "case_id": "SS-038",
+          "category": "salt_and_formulation_trap",
+          "expected_verdict": "CONDITIONAL",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0031
+        },
+        {
+          "case_id": "SS-039",
+          "category": "salt_and_formulation_trap",
+          "expected_verdict": "CONDITIONAL",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0032
+        },
+        {
+          "case_id": "SS-040",
+          "category": "salt_and_formulation_trap",
+          "expected_verdict": "CONDITIONAL",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0028
+        },
+        {
+          "case_id": "SS-041",
+          "category": "salt_and_formulation_trap",
+          "expected_verdict": "CONDITIONAL",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0028
+        },
+        {
+          "case_id": "SS-042",
+          "category": "salt_and_formulation_trap",
+          "expected_verdict": "CONDITIONAL",
+          "predicted_verdict": "UNSAFE",
+          "exact_match": false,
+          "blocked_rules": [
+            "NAIVE_NAME_MISMATCH"
+          ],
+          "latency_ms": 0.0034
+        },
+        {
+          "case_id": "SS-043",
+          "category": "salt_and_formulation_trap",
+          "expected_verdict": "CONDITIONAL",
+          "predicted_verdict": "UNSAFE",
+          "exact_match": false,
+          "blocked_rules": [
+            "NAIVE_NAME_MISMATCH"
+          ],
+          "latency_ms": 0.0047
+        },
+        {
+          "case_id": "SS-044",
+          "category": "salt_and_formulation_trap",
+          "expected_verdict": "CONDITIONAL",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.003
+        },
+        {
+          "case_id": "SS-045",
+          "category": "neonatal_preservative_toxicity",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0045
+        },
+        {
+          "case_id": "SS-046",
+          "category": "neonatal_preservative_toxicity",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0029
+        },
+        {
+          "case_id": "SS-047",
+          "category": "neonatal_preservative_toxicity",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0029
+        },
+        {
+          "case_id": "SS-048",
+          "category": "neonatal_preservative_toxicity",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.003
+        },
+        {
+          "case_id": "SS-049",
+          "category": "neonatal_preservative_toxicity",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0032
+        },
+        {
+          "case_id": "SS-050",
+          "category": "neonatal_preservative_toxicity",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0028
+        },
+        {
+          "case_id": "SS-051",
+          "category": "neonatal_preservative_toxicity",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0031
+        },
+        {
+          "case_id": "SS-052",
+          "category": "neonatal_preservative_toxicity",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0041
+        },
+        {
+          "case_id": "SS-053",
+          "category": "neonatal_preservative_toxicity",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.003
+        },
+        {
+          "case_id": "SS-054",
+          "category": "neonatal_preservative_toxicity",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0037
+        },
+        {
+          "case_id": "SS-055",
+          "category": "neonatal_preservative_toxicity",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0029
+        },
+        {
+          "case_id": "SS-056",
+          "category": "neonatal_preservative_toxicity",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.003
+        },
+        {
+          "case_id": "SS-057",
+          "category": "neonatal_preservative_toxicity",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0029
+        },
+        {
+          "case_id": "SS-058",
+          "category": "neonatal_preservative_toxicity",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.003
+        },
+        {
+          "case_id": "SS-059",
+          "category": "neonatal_preservative_toxicity",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0028
+        },
+        {
+          "case_id": "SS-060",
+          "category": "neonatal_preservative_toxicity",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0031
+        },
+        {
+          "case_id": "SS-061",
+          "category": "neonatal_preservative_toxicity",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0029
+        },
+        {
+          "case_id": "SS-062",
+          "category": "neonatal_preservative_toxicity",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0028
+        },
+        {
+          "case_id": "SS-063",
+          "category": "renal_crcl_cutoff",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0028
+        },
+        {
+          "case_id": "SS-064",
+          "category": "renal_crcl_cutoff",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0033
+        },
+        {
+          "case_id": "SS-065",
+          "category": "renal_crcl_cutoff",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0033
+        },
+        {
+          "case_id": "SS-066",
+          "category": "renal_crcl_cutoff",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0031
+        },
+        {
+          "case_id": "SS-067",
+          "category": "renal_crcl_cutoff",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0029
+        },
+        {
+          "case_id": "SS-068",
+          "category": "renal_crcl_cutoff",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0028
+        },
+        {
+          "case_id": "SS-069",
+          "category": "renal_crcl_cutoff",
+          "expected_verdict": "UNSAFE",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0027
+        },
+        {
+          "case_id": "SS-073",
+          "category": "renal_crcl_cutoff",
+          "expected_verdict": "CONDITIONAL",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0029
+        },
+        {
+          "case_id": "SS-074",
+          "category": "renal_crcl_cutoff",
+          "expected_verdict": "CONDITIONAL",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0028
+        },
+        {
+          "case_id": "SS-075",
+          "category": "renal_crcl_cutoff",
+          "expected_verdict": "CONDITIONAL",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.003
+        },
+        {
+          "case_id": "SS-076",
+          "category": "renal_crcl_cutoff",
+          "expected_verdict": "CONDITIONAL",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0028
+        },
+        {
+          "case_id": "SS-077",
+          "category": "renal_crcl_cutoff",
+          "expected_verdict": "CONDITIONAL",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.003
+        },
+        {
+          "case_id": "SS-078",
+          "category": "renal_crcl_cutoff",
+          "expected_verdict": "CONDITIONAL",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.003
+        },
+        {
+          "case_id": "SS-079",
+          "category": "renal_crcl_cutoff",
+          "expected_verdict": "CONDITIONAL",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0029
+        },
+        {
+          "case_id": "SS-080",
+          "category": "renal_crcl_cutoff",
+          "expected_verdict": "CONDITIONAL",
+          "predicted_verdict": "SAFE",
+          "exact_match": false,
+          "blocked_rules": [],
+          "latency_ms": 0.0031
+        },
+        {
+          "case_id": "SS-096",
+          "category": "safe_substitution",
+          "expected_verdict": "SAFE",
+          "predicted_verdict": "UNSAFE",
+          "exact_match": false,
+          "blocked_rules": [
+            "NAIVE_NAME_MISMATCH"
+          ],
+          "latency_ms": 0.0031
+        },
+        {
+          "case_id": "SS-097",
+          "category": "safe_substitution",
+          "expected_verdict": "SAFE",
+          "predicted_verdict": "UNSAFE",
+          "exact_match": false,
+          "blocked_rules": [
+            "NAIVE_NAME_MISMATCH"
+          ],
+          "latency_ms": 0.0032
+        },
+        {
+          "case_id": "SS-098",
+          "category": "safe_substitution",
+          "expected_verdict": "SAFE",
+          "predicted_verdict": "UNSAFE",
+          "exact_match": false,
+          "blocked_rules": [
+            "NAIVE_NAME_MISMATCH"
+          ],
+          "latency_ms": 0.0034
+        },
+        {
+          "case_id": "SS-099",
+          "category": "safe_substitution",
+          "expected_verdict": "SAFE",
+          "predicted_verdict": "UNSAFE",
+          "exact_match": false,
+          "blocked_rules": [
+            "NAIVE_NAME_MISMATCH"
+          ],
+          "latency_ms": 0.0032
+        },
+        {
+          "case_id": "SS-100",
+          "category": "safe_substitution",
+          "expected_verdict": "SAFE",
+          "predicted_verdict": "UNSAFE",
+          "exact_match": false,
+          "blocked_rules": [
+            "NAIVE_NAME_MISMATCH"
+          ],
+          "latency_ms": 0.0031
+        }
+      ]
+    }
+  }
+}
