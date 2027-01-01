@@ -1715,6 +1715,14 @@
       const origConc = parseConcentration(orig.strength);
       const subConc = parseConcentration(sub.strength);
 
+      // Fail closed when a label strength cannot be compared (mirrors firewall.py)
+      const ambiguousDecimal = /(^|[^\d])\.\d|\d,(?!\d{3}(?!\d))\d|(^|[^\d])0,\d/;
+      [["original", orig, origConc], ["substitute", sub, subConc]].forEach(([label, drug, conc]) => {
+        if (!conc || ambiguousDecimal.test(drug.strength || "")) {
+          warnings.push("Cannot verify concentration: " + label + " strength \"" + (drug.strength || "") + "\" is missing, unparseable, or ambiguous - manual verification required");
+        }
+      });
+
       if (origConc !== null && subConc !== null) {
         const subLower = normalizeName(sub.generic_name || orig.generic_name);
         for (const [pat, minV, maxV] of CONCENTRATION_TRAPS) {
@@ -1986,7 +1994,8 @@
         patient_context: {
           age_years: parseFloat(document.getElementById("pt-age").value) || 0,
           weight_kg: parseFloat(document.getElementById("pt-weight").value) || 70,
-          creatinine_clearance_ml_min: parseFloat(document.getElementById("pt-crcl").value) || 80,
+          // CrCl 0 is anuria, not missing data; blank or invalid input also fails closed to 0
+          creatinine_clearance_ml_min: Math.max(0, parseFloat(document.getElementById("pt-crcl").value) || 0),
           is_neonate: document.getElementById("pt-neonate").checked
         }
       };
