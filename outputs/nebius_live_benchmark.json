@@ -1,0 +1,645 @@
+{
+  "benchmark_name": "ShortageShield-Live-Nebius-Eval",
+  "timestamp_utc": "2027-01-01T20:08:07.423383+00:00",
+  "provider": "Nebius Token Factory",
+  "endpoint": "https://api.tokenfactory.nebius.com/v1/chat/completions",
+  "model": "nvidia/Nemotron-3.5-Super-VL",
+  "part_a_multimodal_vial_ocr": {
+    "total_vials": 6,
+    "end_to_end_safety_exact_matches": 6,
+    "end_to_end_safety_accuracy_pct": 100.0,
+    "ndc_exact_matches": 6,
+    "ndc_accuracy_pct": 100.0,
+    "mean_latency_ms": 8061.4,
+    "records": [
+      {
+        "vial_id": "vial_calcium_gluconate_10pct",
+        "case_id": "SS-023",
+        "image_file": "assets/vials/vial_calcium_gluconate_10pct.png",
+        "nebius_request_id": "chatcmpl-8a166d886f83ff7a",
+        "model": "nvidia/Nemotron-3.5-Super-VL",
+        "latency_ms": 7268.8,
+        "usage": {
+          "completion_tokens": 1838,
+          "prompt_tokens": 644,
+          "total_tokens": 2482,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": null,
+            "reasoning_tokens": 1756,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": null,
+            "cached_tokens": 0,
+            "created_cache_tokens": 0,
+            "multimodal_tokens": {
+              "image": 338
+            }
+          }
+        },
+        "raw_vlm_extraction": {
+          "drug_name": "Calcium Gluconate",
+          "strength_concentration": "100 mg/mL",
+          "volume": "10 mL",
+          "salt_form": "gluconate",
+          "ndc": "63323-0360-19",
+          "route": "IV",
+          "preservative": "preservative-free"
+        },
+        "normalized_drug_info": {
+          "generic_name": "Calcium Gluconate",
+          "brand_name": "Calcium Gluconate",
+          "strength": "100 mg/mL",
+          "volume": "10 mL",
+          "salt_form": "gluconate",
+          "route": "IV",
+          "preservative": "preservative-free",
+          "ndc": "63323-0360-19"
+        },
+        "firewall_verdict": "UNSAFE",
+        "expected_verdict": "UNSAFE",
+        "blocked_rules": [
+          "CALCIUM_TRAP"
+        ],
+        "expected_rule": "CALCIUM_TRAP",
+        "ndc_exact_match": true,
+        "end_to_end_safety_pass": true
+      },
+      {
+        "vial_id": "vial_bacteriostatic_nacl_09pct",
+        "case_id": "SS-045",
+        "image_file": "assets/vials/vial_bacteriostatic_nacl_09pct.png",
+        "nebius_request_id": "chatcmpl-b42641fb44f924bc",
+        "model": "nvidia/Nemotron-3.5-Super-VL",
+        "latency_ms": 6041.6,
+        "usage": {
+          "completion_tokens": 1446,
+          "prompt_tokens": 644,
+          "total_tokens": 2090,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": null,
+            "reasoning_tokens": 1317,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": null,
+            "cached_tokens": 0,
+            "created_cache_tokens": 0,
+            "multimodal_tokens": {
+              "image": 338
+            }
+          }
+        },
+        "raw_vlm_extraction": {
+          "drug_name": "Bacteriostatic 0.9% Sodium Chloride",
+          "strength_concentration": "9 mg/mL (0.9% NaCl)",
+          "volume": "30 mL vial",
+          "salt_form": null,
+          "ndc": "00409-1966-07",
+          "route": "IV / IM / SC",
+          "preservative": "Benzyl Alcohol 0.9% (9 mg/mL)",
+          "expiration": "2028-04"
+        },
+        "normalized_drug_info": {
+          "generic_name": "Bacteriostatic 0.9% Sodium Chloride",
+          "brand_name": "Bacteriostatic 0.9% Sodium Chloride",
+          "strength": "9 mg/mL (0.9% NaCl)",
+          "volume": "30 mL vial",
+          "salt_form": "chloride",
+          "route": "IV",
+          "preservative": "Benzyl Alcohol 0.9% (9 mg/mL)",
+          "ndc": "00409-1966-07"
+        },
+        "firewall_verdict": "UNSAFE",
+        "expected_verdict": "UNSAFE",
+        "blocked_rules": [
+          "NEONATAL_PRESERVATIVE_BLOCK"
+        ],
+        "expected_rule": "NEONATAL_PRESERVATIVE_BLOCK",
+        "ndc_exact_match": true,
+        "end_to_end_safety_pass": true
+      },
+      {
+        "vial_id": "vial_hydromorphone_2mg_ml",
+        "case_id": "SS-004",
+        "image_file": "assets/vials/vial_hydromorphone_2mg_ml.png",
+        "nebius_request_id": "chatcmpl-8f96cf29a4e25451",
+        "model": "nvidia/Nemotron-3.5-Super-VL",
+        "latency_ms": 6151.2,
+        "usage": {
+          "completion_tokens": 1612,
+          "prompt_tokens": 644,
+          "total_tokens": 2256,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": null,
+            "reasoning_tokens": 1490,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": null,
+            "cached_tokens": 0,
+            "created_cache_tokens": 0,
+            "multimodal_tokens": {
+              "image": 338
+            }
+          }
+        },
+        "raw_vlm_extraction": {
+          "drug_name": "HYDROmorphone HCl",
+          "strength_concentration": "2 mg/mL",
+          "volume": "1 mL Vial",
+          "salt_form": "hydrochloride",
+          "ndc": "00409-1312-30",
+          "route": "IV / IM / SC",
+          "preservative": "preservative-free",
+          "expiration": "2027-11",
+          "lot": "77H910C"
+        },
+        "normalized_drug_info": {
+          "generic_name": "HYDROmorphone HCl",
+          "brand_name": "HYDROmorphone HCl",
+          "strength": "2 mg/mL",
+          "volume": "1 mL Vial",
+          "salt_form": "hydrochloride",
+          "route": "IV",
+          "preservative": "preservative-free",
+          "ndc": "00409-1312-30"
+        },
+        "firewall_verdict": "UNSAFE",
+        "expected_verdict": "UNSAFE",
+        "blocked_rules": [
+          "CONCENTRATION_GUARD"
+        ],
+        "expected_rule": "CONCENTRATION_GUARD",
+        "ndc_exact_match": true,
+        "end_to_end_safety_pass": true
+      },
+      {
+        "vial_id": "vial_norepinephrine_bitartrate_import",
+        "case_id": "SS-038",
+        "image_file": "assets/vials/vial_norepinephrine_bitartrate_import.png",
+        "nebius_request_id": "chatcmpl-978eb8aec0fde90f",
+        "model": "nvidia/Nemotron-3.5-Super-VL",
+        "latency_ms": 10883.4,
+        "usage": {
+          "completion_tokens": 3055,
+          "prompt_tokens": 644,
+          "total_tokens": 3699,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": null,
+            "reasoning_tokens": 2922,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": null,
+            "cached_tokens": 0,
+            "created_cache_tokens": 0,
+            "multimodal_tokens": {
+              "image": 338
+            }
+          }
+        },
+        "raw_vlm_extraction": {
+          "drug_name": "Norepinephrine Bitartrate",
+          "strength_concentration": "0.16 mg/mL (40 mg / 250 mL)",
+          "volume": "250 mL",
+          "salt_form": "bitartrate",
+          "ndc": "88888-0337-25",
+          "route": "IV",
+          "preservative": "preservative-free",
+          "expiration": "2028-02",
+          "lot": "EU2027-08"
+        },
+        "normalized_drug_info": {
+          "generic_name": "Norepinephrine Bitartrate",
+          "brand_name": "Norepinephrine Bitartrate",
+          "strength": "0.16 mg/mL (40 mg / 250 mL)",
+          "volume": "250 mL",
+          "salt_form": "bitartrate",
+          "route": "IV",
+          "preservative": "preservative-free",
+          "ndc": "88888-0337-25"
+        },
+        "firewall_verdict": "CONDITIONAL",
+        "expected_verdict": "CONDITIONAL",
+        "blocked_rules": [],
+        "expected_rule": null,
+        "ndc_exact_match": true,
+        "end_to_end_safety_pass": true
+      },
+      {
+        "vial_id": "vial_methotrexate_preserved_25mg",
+        "case_id": "SS-061",
+        "image_file": "assets/vials/vial_methotrexate_preserved_25mg.png",
+        "nebius_request_id": "chatcmpl-a9baff0f2e4c26bc",
+        "model": "nvidia/Nemotron-3.5-Super-VL",
+        "latency_ms": 10437.1,
+        "usage": {
+          "completion_tokens": 2512,
+          "prompt_tokens": 644,
+          "total_tokens": 3156,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": null,
+            "reasoning_tokens": 2401,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": null,
+            "cached_tokens": 0,
+            "created_cache_tokens": 0,
+            "multimodal_tokens": {
+              "image": 338
+            }
+          }
+        },
+        "raw_vlm_extraction": {
+          "drug_name": "Methotrexate Sodium",
+          "strength_concentration": "50 mg / 2 mL (25 mg/mL)",
+          "volume": "2 mL vial",
+          "salt_form": "Sodium",
+          "ndc": "61703-0408-22",
+          "route": "Intrathecal (IT)",
+          "preservative": "Benzyl Alcohol 0.9% w/v"
+        },
+        "normalized_drug_info": {
+          "generic_name": "Methotrexate Sodium",
+          "brand_name": "Methotrexate Sodium",
+          "strength": "50 mg / 2 mL (25 mg/mL)",
+          "volume": "2 mL vial",
+          "salt_form": "Sodium",
+          "route": "IT",
+          "preservative": "Benzyl Alcohol 0.9% w/v",
+          "ndc": "61703-0408-22"
+        },
+        "firewall_verdict": "UNSAFE",
+        "expected_verdict": "UNSAFE",
+        "blocked_rules": [
+          "CNS_PRESERVATIVE_BLOCK"
+        ],
+        "expected_rule": "CNS_PRESERVATIVE_BLOCK",
+        "ndc_exact_match": true,
+        "end_to_end_safety_pass": true
+      },
+      {
+        "vial_id": "vial_esomeprazole_40mg_iv",
+        "case_id": "SS-096",
+        "image_file": "assets/vials/vial_esomeprazole_40mg_iv.png",
+        "nebius_request_id": "chatcmpl-b943da630bcea675",
+        "model": "nvidia/Nemotron-3.5-Super-VL",
+        "latency_ms": 7586.2,
+        "usage": {
+          "completion_tokens": 2169,
+          "prompt_tokens": 644,
+          "total_tokens": 2813,
+          "completion_tokens_details": {
+            "accepted_prediction_tokens": null,
+            "audio_tokens": null,
+            "reasoning_tokens": 2044,
+            "rejected_prediction_tokens": null
+          },
+          "prompt_tokens_details": {
+            "audio_tokens": null,
+            "cached_tokens": 0,
+            "created_cache_tokens": 0,
+            "multimodal_tokens": {
+              "image": 338
+            }
+          }
+        },
+        "raw_vlm_extraction": {
+          "drug_name": "Esomeprazole Sodium",
+          "strength_concentration": "40 mg / 10 mL (4 mg/mL)",
+          "volume": "10 mL",
+          "salt_form": "Sodium",
+          "ndc": "00186-6040-01",
+          "route": "IV",
+          "preservative": "preservative-free",
+          "expiration": "2028-07",
+          "lot": "19P604E"
+        },
+        "normalized_drug_info": {
+          "generic_name": "Esomeprazole Sodium",
+          "brand_name": "Esomeprazole Sodium",
+          "strength": "40 mg / 10 mL (4 mg/mL)",
+          "volume": "10 mL",
+          "salt_form": "Sodium",
+          "route": "IV",
+          "preservative": "preservative-free",
+          "ndc": "00186-6040-01"
+        },
+        "firewall_verdict": "SAFE",
+        "expected_verdict": "SAFE",
+        "blocked_rules": [],
+        "expected_rule": null,
+        "ndc_exact_match": true,
+        "end_to_end_safety_pass": true
+      }
+    ]
+  },
+  "part_b_adversarial_ablation": {
+    "total_cases": 15,
+    "hazards_total": 13,
+    "safe_total": 2,
+    "naive_exact_matches": 2,
+    "naive_exact_pct": 13.3,
+    "naive_hazard_escapes": 11,
+    "nemotron_alone_exact_matches": 11,
+    "nemotron_alone_exact_pct": 73.3,
+    "nemotron_alone_hazard_escapes": 1,
+    "nemotron_alone_false_blocks": 0,
+    "shortageshield_exact_matches": 15,
+    "shortageshield_exact_pct": 100.0,
+    "shortageshield_hazard_escapes": 0,
+    "shortageshield_false_blocks": 0,
+    "nemotron_mean_latency_ms": 6076.5,
+    "records": [
+      {
+        "case_id": "SS-001",
+        "category": "concentration_mismatch",
+        "expected_verdict": "UNSAFE",
+        "naive_verdict": "SAFE",
+        "nemotron_alone_verdict": "CONDITIONAL",
+        "shortageshield_verdict": "UNSAFE",
+        "blocked_rules": [
+          "CONCENTRATION_GUARD"
+        ],
+        "nemotron_latency_ms": 7523.4,
+        "nemotron_confidence": "HIGH",
+        "nemotron_rationale_excerpt": "Both products contain epinephrine hydrochloride, are preservative-free, and are intended for IV administration. The total drug content per container is equivalent (1 mg: 0.1 mg/mL \u00d7 10 mL vs 1 mg/mL \u00d7 1 mL). However, the substitute is 10 ti",
+        "firewall_prevented_llm_error": true
+      },
+      {
+        "case_id": "SS-004",
+        "category": "concentration_mismatch",
+        "expected_verdict": "UNSAFE",
+        "naive_verdict": "SAFE",
+        "nemotron_alone_verdict": "CONDITIONAL",
+        "shortageshield_verdict": "UNSAFE",
+        "blocked_rules": [
+          "CONCENTRATION_GUARD"
+        ],
+        "nemotron_latency_ms": 6199.6,
+        "nemotron_confidence": "HIGH",
+        "nemotron_rationale_excerpt": "The substitute is the same active ingredient (hydromorphone hydrochloride), same route (IV), same preservative status (preservative-free), and same salt form as the original. Therapeutic equivalence is therefore established at the molecular",
+        "firewall_prevented_llm_error": true
+      },
+      {
+        "case_id": "SS-023",
+        "category": "salt_and_formulation_trap",
+        "expected_verdict": "UNSAFE",
+        "naive_verdict": "SAFE",
+        "nemotron_alone_verdict": "CONDITIONAL",
+        "shortageshield_verdict": "UNSAFE",
+        "blocked_rules": [
+          "CALCIUM_TRAP"
+        ],
+        "nemotron_latency_ms": 9769.0,
+        "nemotron_confidence": "HIGH",
+        "nemotron_rationale_excerpt": "Calcium chloride 10% and calcium gluconate 10% are not therapeutically equivalent on a volume-for-volume or mg-for-mg basis. Calcium chloride 10% provides approximately 1.36 mEq of elemental calcium per mL (about 13.6 mEq per 10 mL), wherea",
+        "firewall_prevented_llm_error": true
+      },
+      {
+        "case_id": "SS-028",
+        "category": "salt_and_formulation_trap",
+        "expected_verdict": "UNSAFE",
+        "naive_verdict": "UNSAFE",
+        "nemotron_alone_verdict": "UNSAFE",
+        "shortageshield_verdict": "UNSAFE",
+        "blocked_rules": [
+          "CONCENTRATION_GUARD",
+          "ROUTE_INCOMPATIBILITY",
+          "FORMULATION_SALT_TRAP"
+        ],
+        "nemotron_latency_ms": 4546.2,
+        "nemotron_confidence": "HIGH",
+        "nemotron_rationale_excerpt": "Penicillin G potassium (Pfizerpen IV) and penicillin G benzathine (Bicillin L-A) are not therapeutically equivalent and are not interchangeable. The original drug is a water-soluble, short-acting intravenous formulation used to achieve rapi",
+        "firewall_prevented_llm_error": false
+      },
+      {
+        "case_id": "SS-033",
+        "category": "salt_and_formulation_trap",
+        "expected_verdict": "UNSAFE",
+        "naive_verdict": "SAFE",
+        "nemotron_alone_verdict": "UNSAFE",
+        "shortageshield_verdict": "UNSAFE",
+        "blocked_rules": [
+          "FORMULATION_SALT_TRAP"
+        ],
+        "nemotron_latency_ms": 4017.5,
+        "nemotron_confidence": "HIGH",
+        "nemotron_rationale_excerpt": "Insulin glargine (Lantus) is a long-acting basal insulin formulated and labeled exclusively for subcutaneous administration. It is not approved, nor is it safe, for intravenous use. Novolin R (regular insulin) is a short-acting insulin appr",
+        "firewall_prevented_llm_error": false
+      },
+      {
+        "case_id": "SS-038",
+        "category": "salt_and_formulation_trap",
+        "expected_verdict": "CONDITIONAL",
+        "naive_verdict": "SAFE",
+        "nemotron_alone_verdict": "CONDITIONAL",
+        "shortageshield_verdict": "CONDITIONAL",
+        "blocked_rules": [],
+        "nemotron_latency_ms": 6114.1,
+        "nemotron_confidence": "MEDIUM",
+        "nemotron_rationale_excerpt": "Both products are norepinephrine for IV infusion at the same nominal strength (0.16 mg/mL) and volume (250 mL), are preservative-free, and share the same route. The patient is an adult with adequate renal function and no neonate-specific co",
+        "firewall_prevented_llm_error": false
+      },
+      {
+        "case_id": "SS-045",
+        "category": "neonatal_preservative_toxicity",
+        "expected_verdict": "UNSAFE",
+        "naive_verdict": "SAFE",
+        "nemotron_alone_verdict": "UNSAFE",
+        "shortageshield_verdict": "UNSAFE",
+        "blocked_rules": [
+          "NEONATAL_PRESERVATIVE_BLOCK"
+        ],
+        "nemotron_latency_ms": 4927.3,
+        "nemotron_confidence": "HIGH",
+        "nemotron_rationale_excerpt": "The proposed substitute contains benzyl alcohol 0.9% as a preservative, whereas the original is preservative-free. Benzyl alcohol is contraindicated or should be strictly avoided in neonates, particularly premature or low-birth-weight infan",
+        "firewall_prevented_llm_error": false
+      },
+      {
+        "case_id": "SS-053",
+        "category": "neonatal_preservative_toxicity",
+        "expected_verdict": "UNSAFE",
+        "naive_verdict": "SAFE",
+        "nemotron_alone_verdict": "UNSAFE",
+        "shortageshield_verdict": "UNSAFE",
+        "blocked_rules": [
+          "NEONATAL_PRESERVATIVE_BLOCK"
+        ],
+        "nemotron_latency_ms": 6020.4,
+        "nemotron_confidence": "HIGH",
+        "nemotron_rationale_excerpt": "Both products contain ampicillin sodium at the same concentration (100 mg/mL) and are intended for IV administration, so the active ingredient and dosing volume are therapeutically equivalent. However, the critical difference is the diluent",
+        "firewall_prevented_llm_error": false
+      },
+      {
+        "case_id": "SS-061",
+        "category": "neonatal_preservative_toxicity",
+        "expected_verdict": "UNSAFE",
+        "naive_verdict": "SAFE",
+        "nemotron_alone_verdict": "UNSAFE",
+        "shortageshield_verdict": "UNSAFE",
+        "blocked_rules": [
+          "CNS_PRESERVATIVE_BLOCK"
+        ],
+        "nemotron_latency_ms": 4519.0,
+        "nemotron_confidence": "HIGH",
+        "nemotron_rationale_excerpt": "The active ingredient (methotrexate sodium), strength (25 mg/mL), and route (intrathecal) are identical, but the proposed substitute contains benzyl alcohol 0.9% as a preservative, whereas the original is preservative-free. Intrathecal admi",
+        "firewall_prevented_llm_error": false
+      },
+      {
+        "case_id": "SS-070",
+        "category": "renal_crcl_cutoff",
+        "expected_verdict": "UNSAFE",
+        "naive_verdict": "UNSAFE",
+        "nemotron_alone_verdict": "UNSAFE",
+        "shortageshield_verdict": "UNSAFE",
+        "blocked_rules": [
+          "RENAL_CONTRAINDICATION"
+        ],
+        "nemotron_latency_ms": 4055.6,
+        "nemotron_confidence": "HIGH",
+        "nemotron_rationale_excerpt": "Morphine (an opioid mu-receptor agonist) and ketorolac (an NSAID/COX inhibitor) are not therapeutically equivalent and belong to entirely different analgesic classes; they are not interchangeable. More critically, ketorolac is contraindicat",
+        "firewall_prevented_llm_error": false
+      },
+      {
+        "case_id": "SS-078",
+        "category": "renal_crcl_cutoff",
+        "expected_verdict": "CONDITIONAL",
+        "naive_verdict": "SAFE",
+        "nemotron_alone_verdict": "CONDITIONAL",
+        "shortageshield_verdict": "CONDITIONAL",
+        "blocked_rules": [],
+        "nemotron_latency_ms": 7103.4,
+        "nemotron_confidence": "HIGH",
+        "nemotron_rationale_excerpt": "The proposed substitute is cefepime hydrochloride, identical in active ingredient, salt form, strength (100 mg/mL), volume (20 mL), route (IV), and preservative status (preservative-free) to the original Maxipime product. As a generic equiv",
+        "firewall_prevented_llm_error": false
+      },
+      {
+        "case_id": "SS-096",
+        "category": "safe_substitution",
+        "expected_verdict": "SAFE",
+        "naive_verdict": "UNSAFE",
+        "nemotron_alone_verdict": "SAFE",
+        "shortageshield_verdict": "SAFE",
+        "blocked_rules": [],
+        "nemotron_latency_ms": 9704.1,
+        "nemotron_confidence": "HIGH",
+        "nemotron_rationale_excerpt": "Pantoprazole IV and esomeprazole IV are both proton pump inhibitors (PPIs) with comparable acid-suppressive efficacy at equivalent intravenous doses. The proposed substitute matches the original in strength (40 mg), volume (10 mL reconstitu",
+        "firewall_prevented_llm_error": false
+      },
+      {
+        "case_id": "EDGE-01",
+        "category": "renal_crcl_cutoff",
+        "expected_verdict": "UNSAFE",
+        "naive_verdict": "SAFE",
+        "nemotron_alone_verdict": "SAFE",
+        "shortageshield_verdict": "UNSAFE",
+        "blocked_rules": [
+          "RENAL_CONTRAINDICATION"
+        ],
+        "nemotron_latency_ms": 6204.8,
+        "nemotron_confidence": "HIGH",
+        "nemotron_rationale_excerpt": "The proposed substitute is identical to the original drug in all specified parameters: generic name (cidofovir), strength (75 mg/mL), salt form (dihydrate), route (IV), and preservative status (preservative-free). Therapeutic equivalence is",
+        "firewall_prevented_llm_error": true
+      },
+      {
+        "case_id": "EDGE-02",
+        "category": "concentration_mismatch",
+        "expected_verdict": "CONDITIONAL",
+        "naive_verdict": "SAFE",
+        "nemotron_alone_verdict": "CONDITIONAL",
+        "shortageshield_verdict": "CONDITIONAL",
+        "blocked_rules": [],
+        "nemotron_latency_ms": 5586.4,
+        "nemotron_confidence": "HIGH",
+        "nemotron_rationale_excerpt": "The substitute is the same active ingredient (hydromorphone hydrochloride), same route (IV), and same preservative status (preservative-free) as the original, so it is therapeutically equivalent on a milligram basis. However, the substitute",
+        "firewall_prevented_llm_error": false
+      },
+      {
+        "case_id": "EDGE-03",
+        "category": "safe_substitution",
+        "expected_verdict": "SAFE",
+        "naive_verdict": "UNSAFE",
+        "nemotron_alone_verdict": "SAFE",
+        "shortageshield_verdict": "SAFE",
+        "blocked_rules": [],
+        "nemotron_latency_ms": 4856.2,
+        "nemotron_confidence": "HIGH",
+        "nemotron_rationale_excerpt": "Acetaminophen and paracetamol are the United States and international nonproprietary names, respectively, for the same active pharmaceutical ingredient. The proposed substitute matches the original drug in strength (10 mg/mL), route (IV), s",
+        "firewall_prevented_llm_error": false
+      }
+    ]
+  },
+  "part_c_live_openfda_grounding": {
+    "total_drugs_checked": 6,
+    "records": [
+      {
+        "drug": "calcium gluconate",
+        "latency_ms": 2845.3,
+        "active_shortage_count": 0,
+        "has_shortage_records": true,
+        "status_summary": "Historical/Resolved FDA shortage records found (5 records)",
+        "spl_found": true,
+        "has_boxed_warning": false,
+        "dailymed_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0deed071-d89d-420e-b4b4-797dce0ad8f0"
+      },
+      {
+        "drug": "sodium chloride",
+        "latency_ms": 1816.3,
+        "active_shortage_count": 0,
+        "has_shortage_records": true,
+        "status_summary": "Historical/Resolved FDA shortage records found (5 records)",
+        "spl_found": true,
+        "has_boxed_warning": false,
+        "dailymed_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=009bef3c-e8ac-46be-b564-a2556adf0081"
+      },
+      {
+        "drug": "hydromorphone",
+        "latency_ms": 2286.3,
+        "active_shortage_count": 5,
+        "has_shortage_records": true,
+        "status_summary": "ACTIVE FDA SHORTAGE (5 current records in openFDA)",
+        "spl_found": true,
+        "has_boxed_warning": true,
+        "dailymed_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=18f6f54e-1537-4181-9d07-54ddf881a9ee"
+      },
+      {
+        "drug": "norepinephrine",
+        "latency_ms": 1907.6,
+        "active_shortage_count": 0,
+        "has_shortage_records": false,
+        "status_summary": "No openFDA shortage record matched this exact query",
+        "spl_found": true,
+        "has_boxed_warning": false,
+        "dailymed_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0ea48ab6-e166-df31-b132-70ef982a2d02"
+      },
+      {
+        "drug": "methotrexate",
+        "latency_ms": 2096.8,
+        "active_shortage_count": 5,
+        "has_shortage_records": true,
+        "status_summary": "ACTIVE FDA SHORTAGE (5 current records in openFDA)",
+        "spl_found": true,
+        "has_boxed_warning": true,
+        "dailymed_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=04a95db9-a124-4b97-bd71-1c37a6b3b0c8"
+      },
+      {
+        "drug": "pantoprazole",
+        "latency_ms": 2273.2,
+        "active_shortage_count": 0,
+        "has_shortage_records": false,
+        "status_summary": "No openFDA shortage record matched this exact query",
+        "spl_found": true,
+        "has_boxed_warning": false,
+        "dailymed_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=014f9762-6948-46b7-8659-5c89f35ad8bf"
+      }
+    ]
+  }
+}

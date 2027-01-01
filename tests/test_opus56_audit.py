@@ -152,6 +152,33 @@ def test_renal_rules_hold_from_anuria_up_to_each_cutoff():
             assert at(name, crcl)["verdict"] == "CONDITIONAL", (name, crcl)
         assert at(name, cutoff + 1.0)["verdict"] == "SAFE", name
 
+    # Cidofovir FDA Boxed Warning is CrCl <= 55 mL/min inclusive
+    assert at("cidofovir", 55.0)["verdict"] == "UNSAFE"
+    assert "RENAL_CONTRAINDICATION" in at("cidofovir", 55.0)["blocked_rules"]
+    assert at("cidofovir", 55.1)["verdict"] == "SAFE"
+
+
+def test_renal_impairment_flag_without_numeric_crcl_fails_closed():
+    patient = {"age_years": 70.0, "renal_impairment": True}
+    for name, cutoff in SafetyFirewall.RENAL_HARD_CONTRAINDICATIONS.items():
+        result = _swap(name, "10 mg/mL", "10 mg/mL", patient, salt="sodium")
+        if cutoff >= 30:
+            assert result["verdict"] == "UNSAFE", name
+            assert "RENAL_CONTRAINDICATION" in result["blocked_rules"], name
+        else:
+            assert result["verdict"] == "CONDITIONAL", name
+            assert any("numeric CrCl" in w for w in result["warnings"]), name
+
+
+def test_iron_moiety_word_boundary_prevents_spironolactone_and_buspirone_collision():
+    for other in ("buspirone", "iron sucrose"):
+        result = evaluate_drug_substitution(
+            _drug("spironolactone", "10 mg/mL", salt="none"),
+            _drug(other, "10 mg/mL", salt="none"),
+        )
+        assert result["verdict"] != "SAFE", other
+        assert any("Cross-ingredient" in w for w in result["warnings"]), other
+
 
 def test_neonatal_excipient_block_switches_at_28_days():
     def verdict(preservative, **patient):
@@ -441,6 +468,9 @@ def test_cockpit_rules_mirror_python_and_fail_closed(html):
     crcl = re.search(r'getElementById\("pt-crcl"\)\.value\)\s*\|\|\s*(\d+)', html)
     assert crcl and int(crcl.group(1)) == 0
     assert "Cannot verify concentration" in html
+    assert 'dKey === "cidofovir" ? crcl <= cut : crcl < cut' in html
+    assert r"/\biron\b/.test(norm)" in html
+    assert 'id="pt-crcl" value="55" min="0"' in html
 
 
 if __name__ == "__main__":

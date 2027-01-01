@@ -447,6 +447,8 @@ class TestNebiusClient:
                 assert result["query"] == "FDA drug shortage norepinephrine"
                 assert result["has_shortage_info"] is True
                 assert len(result["results"]) == 1
+                _, call_kwargs = mock_client.search.call_args
+                assert call_kwargs["include_domains"] == TavilyVerifier.AUTHORITATIVE_DOMAINS
     
     def test_context_manager(self):
         """Test client context manager."""

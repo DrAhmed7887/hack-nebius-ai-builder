@@ -4,7 +4,7 @@ ShortageShield is a hospital drug-shortage therapeutic-substitution safety verif
 
 <!-- prettier-ignore -->
 > [!IMPORTANT]
-> You can verify the entire 100-case FDA SPL benchmark, the 33-test unit and integration suite, and the interactive clinical pharmacy cockpit locally in under 60 seconds with zero API keys or external network dependencies.
+> You can verify the entire 100-case FDA SPL benchmark, the 64-test unit/API/pipeline/adversarial-audit suite, the live Nebius Token Factory artifact (`outputs/nebius_live_benchmark.json`), and the interactive clinical pharmacy cockpit locally in under 60 seconds — including **live federal openFDA shortage checks with zero API keys**.
 
 ## Verify the build in 60 seconds
 
@@ -16,17 +16,17 @@ Follow these three commands from the repository root to reproduce every metric r
    python3 scripts/run_eval.py
    ```
 
-2. Run the automated test suite covering all 21 core unit tests plus 12 benchmark, rule-expansion, and web-cockpit integrity tests:
+2. Run the automated test suite covering all 21 core unit tests, 12 benchmark and UI integrity tests, 6 CLI/REST API tests, 7 openFDA/Tavily-Extract/agent-pipeline tests, and 18 adversarial clinical/accessibility audit tests (`64 passed`):
 
    ```bash
    PYTHONPATH=. uv run --with pytest --with httpx --with pydantic pytest -q
    ```
 
-3. Open the offline-capable clinical pharmacy cockpit directly in any browser or serve it locally over HTTP:
+3. Launch the local ShortageShield server (cockpit + 6 clickable synthetic hospital vial PNGs + live zero-key `POST /api/openfda` + `POST /api/pipeline`, `/api/extract-label`, `/api/grounding`) or open `web/index.html` directly offline via `file://`:
 
    ```bash
-   python3 -m http.server 8000
-   # Open http://localhost:8000/web/index.html (or open web/index.html directly via file://)
+   python3 -m shortageshield.cli --serve 8080
+   # Open http://127.0.0.1:8080 (or open web/index.html directly via file://)
    ```
 
 ## Walkthrough of the 30-second logged-out cockpit
@@ -44,7 +44,7 @@ The sections below map ShortageShield's implementation directly to the four offi
 
 ### Technological implementation
 
-ShortageShield calls the Nebius Token Factory inference endpoint (`https://api.studio.nebius.com/v1/chat/completions`) directly in `shortageshield/nebius_client.py` without third-party routers. Multimodal perception (`extract_drug_label_info`) uses `nvidia/Nemotron-3.5-Super-VL` at low temperature (`0.1`) with JSON-object schema enforcement to parse vial photos or shortage bulletins into structured `DrugInfo` records. Before any model rationale is displayed, `shortageshield/firewall.py` runs deterministic checks in pure Python 3 standard library code at a mean latency of under `0.05 ms` per case.
+ShortageShield calls the Nebius Token Factory inference endpoint (`https://api.tokenfactory.nebius.com/v1/chat/completions`) directly in `shortageshield/nebius_client.py` without third-party routers. Multimodal perception (`extract_drug_label_info_with_meta`) uses `nvidia/Nemotron-3.5-Super-VL` engineered for its multimodal reasoning-token budget (`max_tokens=4096`, `multimodal_tokens: image`) to parse vial photos or shortage bulletins into strict `DrugInfo` JSON. Live testing (`outputs/nebius_live_benchmark.json`) verified **`6/6` (`100.0%`)** PNG vial OCR → `SafetyFirewall` accuracy and **`6/6`** exact NDC extraction, while our 15-case hard adversarial ablation proved empirically that pure `Nemotron-3.5-Super-VL` alone scored `73.3%` (`11/15`, including 1 `cidofovir CrCl=55` lethal escape and 3 hard-stop downgrades) versus **`100.0%` (`15/15`, 0 escapes)** with `SafetyFirewall` in `<0.05 ms`. Every verification can also be exported as a tamper-evident **SHA-256 audit receipt**.
 
 ### Presentation and documentation
 
@@ -64,14 +64,17 @@ ShortageShield qualifies for two official Builder Program partner tracks in addi
 
 | Partner track | Model or endpoint used | Implementation location | Core contribution |
 | --- | --- | --- | --- |
-| **Best Use of NVIDIA** | `nvidia/Nemotron-3.5-Super-VL` hosted on Nebius Token Factory (`https://api.studio.nebius.com/v1/chat/completions`) | `shortageshield/nebius_client.py` (`NebiusClient.extract_drug_label_info`, `NebiusClient.verify_substitution_safety`) and `web/index.html` | Extracts drug name, concentration, volume, salt form, route, preservative, and NDC from vial images or shortage text into strict JSON for firewall verification |
-| **Best Use of Tavily** | `TavilyClient.search` filtered to authoritative regulatory domains (`fda.gov`, `dailymed.nlm.nih.gov`, `ashp.org`, `accessdata.fda.gov`) | `shortageshield/nebius_client.py` (`TavilyVerifier.search_drug_shortage_info`) and `web/index.html` | Grounds shortage status and Structured Product Label contraindication sections with live traceable URLs |
+| **Best Use of NVIDIA** | `nvidia/Nemotron-3.5-Super-VL` hosted on Nebius Token Factory (`https://api.tokenfactory.nebius.com/v1/chat/completions`) | `shortageshield/nebius_client.py`, `shortageshield/agent.py`, `scripts/run_live_nebius_eval.py`, and `web/index.html` | Multimodal vial-label PNG OCR (`6/6` = `100%` live NDC & safety accuracy) + clinical second-opinion reasoning paired with deterministic veto (`outputs/nebius_live_benchmark.json`) |
+| **Best Use of Tavily** | Two-stage **`Tavily Search`** (`include_domains` restricted to `fda.gov`, `dailymed.nlm.nih.gov`, `ashp.org`, `accessdata.fda.gov`, `drugshortages.ca`) → **`Tavily Extract`** | `shortageshield/nebius_client.py` (`TavilyVerifier.ground_and_extract`), `shortageshield/cli.py` (`POST /api/grounding`), and `web/index.html` | Grounds shortage status and extracts verbatim Structured Product Label warnings with traceable authoritative URLs, complemented by live zero-key federal openFDA (`shortageshield/regulatory.py`) |
 
 ## Optional live Nebius and Tavily verification
 
-If you wish to test live API calls against your own Builder Program credentials, export your keys in your shell session without modifying any repository files:
+If you wish to test live API calls against your own Builder Program credentials, export your keys in your shell session without modifying any repository files and start the local server:
 
 ```bash
 export NEBIUS_API_KEY="your-nebius-token-factory-key"
 export TAVILY_API_KEY="your-tavily-api-key"
+python3 -m shortageshield.cli --serve 8080
+# Open http://127.0.0.1:8080 to upload a vial photo/text into Nemotron 3.5 Super VL
+# or fetch live FDA/DailyMed/ASHP grounding via Tavily
 ```

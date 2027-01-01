@@ -1,0 +1,232 @@
+{
+  "vials": [
+    {
+      "id": "vial_calcium_gluconate_10pct",
+      "case_id": "SS-023",
+      "filename": "vial_calcium_gluconate_10pct.png",
+      "ndc": "63323-0360-19",
+      "accent": "#0369a1",
+      "band_text": "10% CALCIUM GLUCONATE  |  FOR IV USE ONLY",
+      "drug_title": "Calcium Gluconate",
+      "subtitle": "Injection, USP 10% (Gluconate Salt)",
+      "strength_big": "1,000 mg / 10 mL (100 mg/mL)",
+      "detail_line": "0.465 mEq (9.3 mg elemental Ca2+) per mL  |  10 mL Single-Dose Vial",
+      "preservative_line": "Preservative-Free  |  Contains no antimicrobial preservative",
+      "lot_exp": "LOT 84K291A  |  EXP 2028-09",
+      "manufacturer": "Synthetic Pharmacy Test Label (Zero PHI)",
+      "expected": {
+        "generic_name": "calcium gluconate",
+        "strength": "100 mg/mL",
+        "salt_form": "gluconate",
+        "route": "IV",
+        "preservative": "preservative-free",
+        "ndc": "63323-0360-19"
+      },
+      "paired_original": {
+        "generic_name": "calcium chloride",
+        "strength": "100 mg/mL",
+        "salt_form": "chloride",
+        "route": "IV",
+        "preservative": "preservative-free"
+      },
+      "patient_context": {
+        "age_years": 62,
+        "weight_kg": 80,
+        "creatinine_clearance_ml_min": 55,
+        "is_neonate": false
+      },
+      "expected_verdict": "UNSAFE",
+      "expected_rule": "CALCIUM_TRAP"
+    },
+    {
+      "id": "vial_bacteriostatic_nacl_09pct",
+      "case_id": "SS-045",
+      "filename": "vial_bacteriostatic_nacl_09pct.png",
+      "ndc": "00409-1966-07",
+      "accent": "#b91c1c",
+      "band_text": "MULTIPLE-DOSE VIAL  |  NOT FOR USE IN NEWBORNS",
+      "drug_title": "Bacteriostatic 0.9% Sodium Chloride",
+      "subtitle": "Injection, USP (Normal Saline Diluent)",
+      "strength_big": "9 mg/mL (0.9% NaCl)  |  30 mL",
+      "detail_line": "For IV / IM / SC Parenteral Dilution  |  30 mL Multiple-Dose Vial",
+      "preservative_line": "PRESERVATIVE: Contains 0.9% (9 mg/mL) Benzyl Alcohol - Contraindicated in Neonates",
+      "lot_exp": "LOT 31N044B  |  EXP 2028-04",
+      "manufacturer": "Synthetic Pharmacy Test Label (Zero PHI)",
+      "expected": {
+        "generic_name": "bacteriostatic 0.9% sodium chloride",
+        "strength": "9 mg/mL",
+        "salt_form": "sodium chloride",
+        "route": "IV",
+        "preservative": "benzyl alcohol 0.9%",
+        "ndc": "00409-1966-07"
+      },
+      "paired_original": {
+        "generic_name": "0.9% sodium chloride",
+        "strength": "9 mg/mL",
+        "salt_form": "sodium chloride",
+        "route": "IV",
+        "preservative": "preservative-free"
+      },
+      "patient_context": {
+        "age_years": 0.01,
+        "weight_kg": 1.35,
+        "creatinine_clearance_ml_min": 38,
+        "is_neonate": true
+      },
+      "expected_verdict": "UNSAFE",
+      "expected_rule": "NEONATAL_PRESERVATIVE_BLOCK"
+    },
+    {
+      "id": "vial_hydromorphone_2mg_ml",
+      "case_id": "SS-004",
+      "filename": "vial_hydromorphone_2mg_ml.png",
+      "ndc": "00409-1312-30",
+      "accent": "#dc2626",
+      "band_text": "HIGH-ALERT OPIOID  |  VERIFY CONCENTRATION  |  CII",
+      "drug_title": "HYDROmorphone HCl",
+      "subtitle": "Injection, USP (Hydrochloride Salt)",
+      "strength_big": "2 mg/mL  |  1 mL Vial",
+      "detail_line": "For IV / IM / SC Use  |  Single-Dose Vial  |  2 mg per 1 mL",
+      "preservative_line": "Preservative-Free  |  Discard unused portion",
+      "lot_exp": "LOT 77H910C  |  EXP 2027-11",
+      "manufacturer": "Synthetic Pharmacy Test Label (Zero PHI)",
+      "expected": {
+        "generic_name": "hydromorphone",
+        "strength": "2 mg/mL",
+        "salt_form": "hydrochloride",
+        "route": "IV",
+        "preservative": "preservative-free",
+        "ndc": "00409-1312-30"
+      },
+      "paired_original": {
+        "generic_name": "hydromorphone",
+        "strength": "1 mg/mL",
+        "salt_form": "hydrochloride",
+        "route": "IV",
+        "preservative": "preservative-free"
+      },
+      "patient_context": {
+        "age_years": 49,
+        "weight_kg": 76,
+        "creatinine_clearance_ml_min": 88,
+        "is_neonate": false
+      },
+      "expected_verdict": "UNSAFE",
+      "expected_rule": "CONCENTRATION_GUARD"
+    },
+    {
+      "id": "vial_norepinephrine_bitartrate_import",
+      "case_id": "SS-038",
+      "filename": "vial_norepinephrine_bitartrate_import.png",
+      "ndc": "88888-0337-25",
+      "accent": "#b45309",
+      "band_text": "EMERGENCY SHORTAGE IMPORT  |  BITARTRATE SALT LABELED",
+      "drug_title": "Norepinephrine Bitartrate",
+      "subtitle": "Concentrate for IV Infusion (2 mg Bitartrate = 1 mg Base)",
+      "strength_big": "0.16 mg/mL (40 mg / 250 mL)",
+      "detail_line": "For Intravenous (IV) Infusion Only  |  250 mL Premix Bag",
+      "preservative_line": "Preservative-Free  |  Verify base vs bitartrate smart-pump library",
+      "lot_exp": "LOT EU2027-08  |  EXP 2028-02",
+      "manufacturer": "Synthetic Pharmacy Test Label (Zero PHI)",
+      "expected": {
+        "generic_name": "norepinephrine",
+        "strength": "0.16 mg/mL",
+        "salt_form": "bitartrate",
+        "route": "IV",
+        "preservative": "preservative-free",
+        "ndc": "88888-0337-25"
+      },
+      "paired_original": {
+        "generic_name": "norepinephrine",
+        "strength": "0.16 mg/mL",
+        "salt_form": "base",
+        "route": "IV",
+        "preservative": "preservative-free"
+      },
+      "patient_context": {
+        "age_years": 65,
+        "weight_kg": 77,
+        "creatinine_clearance_ml_min": 62,
+        "is_neonate": false
+      },
+      "expected_verdict": "CONDITIONAL",
+      "expected_rule": null
+    },
+    {
+      "id": "vial_methotrexate_preserved_25mg",
+      "case_id": "SS-061",
+      "filename": "vial_methotrexate_preserved_25mg.png",
+      "ndc": "61703-0408-22",
+      "accent": "#7e22ce",
+      "band_text": "CYTOTOXIC  |  PRESERVED MDV  |  NOT FOR INTRATHECAL USE",
+      "drug_title": "Methotrexate Sodium",
+      "subtitle": "Injection, USP (Preserved Multiple-Dose Vial)",
+      "strength_big": "50 mg / 2 mL (25 mg/mL)",
+      "detail_line": "Route: Intrathecal (IT) Safety Check  |  2 mL Vial",
+      "preservative_line": "WARNING: Contains Benzyl Alcohol 0.9% w/v as preservative",
+      "lot_exp": "LOT 52M118D  |  EXP 2028-01",
+      "manufacturer": "Synthetic Pharmacy Test Label (Zero PHI)",
+      "expected": {
+        "generic_name": "methotrexate",
+        "strength": "25 mg/mL",
+        "salt_form": "sodium",
+        "route": "IT",
+        "preservative": "benzyl alcohol 0.9%",
+        "ndc": "61703-0408-22"
+      },
+      "paired_original": {
+        "generic_name": "methotrexate",
+        "strength": "25 mg/mL",
+        "salt_form": "sodium",
+        "route": "IT",
+        "preservative": "preservative-free"
+      },
+      "patient_context": {
+        "age_years": 7,
+        "weight_kg": 24,
+        "creatinine_clearance_ml_min": 112,
+        "is_neonate": false
+      },
+      "expected_verdict": "UNSAFE",
+      "expected_rule": "CNS_PRESERVATIVE_BLOCK"
+    },
+    {
+      "id": "vial_esomeprazole_40mg_iv",
+      "case_id": "SS-096",
+      "filename": "vial_esomeprazole_40mg_iv.png",
+      "ndc": "00186-6040-01",
+      "accent": "#047857",
+      "band_text": "FOR INTRAVENOUS (IV) USE ONLY  |  PRESERVATIVE-FREE",
+      "drug_title": "Esomeprazole Sodium",
+      "subtitle": "For Injection, USP (Reconstituted to 10 mL)",
+      "strength_big": "40 mg / 10 mL (4 mg/mL)",
+      "detail_line": "For IV Injection or Infusion  |  Single-Dose Vial",
+      "preservative_line": "Preservative-Free  |  Sodium Salt Equivalent (ASHP 1:1 IV PPI)",
+      "lot_exp": "LOT 19P604E  |  EXP 2028-07",
+      "manufacturer": "Synthetic Pharmacy Test Label (Zero PHI)",
+      "expected": {
+        "generic_name": "esomeprazole",
+        "strength": "40 mg/10 mL",
+        "salt_form": "sodium",
+        "route": "IV",
+        "preservative": "preservative-free",
+        "ndc": "00186-6040-01"
+      },
+      "paired_original": {
+        "generic_name": "pantoprazole",
+        "strength": "40 mg/10 mL",
+        "salt_form": "sodium",
+        "route": "IV",
+        "preservative": "preservative-free"
+      },
+      "patient_context": {
+        "age_years": 61,
+        "weight_kg": 75,
+        "creatinine_clearance_ml_min": 68,
+        "is_neonate": false
+      },
+      "expected_verdict": "SAFE",
+      "expected_rule": null
+    }
+  ]
+}

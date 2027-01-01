@@ -41,11 +41,14 @@ dev = [
     "types-requests>=2.28.0",
 ]
 
+[project.scripts]
+shortageshield = "shortageshield.cli:main"
+
 [project.urls]
-Homepage = "https://github.com/your-org/shortageshield"
-Documentation = "https://shortageshield.readthedocs.io"
-Repository = "https://github.com/your-org/shortageshield"
-Issues = "https://github.com/your-org/shortageshield/issues"
+Homepage = "https://github.com/DrAhmed7887/hack-nebius-ai-builder"
+Documentation = "https://github.com/DrAhmed7887/hack-nebius-ai-builder#readme"
+Repository = "https://github.com/DrAhmed7887/hack-nebius-ai-builder"
+Issues = "https://github.com/DrAhmed7887/hack-nebius-ai-builder/issues"
 
 [tool.setuptools.packages.find]
 where = ["."]

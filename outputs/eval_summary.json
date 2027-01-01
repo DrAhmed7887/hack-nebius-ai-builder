@@ -23,8 +23,8 @@
     "naive_baseline_false_block_rate_pct": 25.0,
     "safety_firewall_exact_accuracy_pct": 100.0,
     "naive_baseline_exact_accuracy_pct": 23.0,
-    "safety_firewall_mean_latency_ms": 0.0307,
-    "safety_firewall_p95_latency_ms": 0.043,
+    "safety_firewall_mean_latency_ms": 0.0497,
+    "safety_firewall_p95_latency_ms": 0.0759,
     "lethal_escapes_prevented": 57,
     "all_hazard_escapes_prevented": 70
   },
@@ -54,11 +54,11 @@
       "exact_verdict_accuracy": 1.0,
       "exact_verdict_accuracy_pct": 100.0,
       "latency_ms": {
-        "mean": 0.0307,
-        "median_p50": 0.0217,
-        "p95": 0.043,
-        "max": 0.3371,
-        "total_suite_ms": 3.197
+        "mean": 0.0497,
+        "median_p50": 0.0416,
+        "p95": 0.0759,
+        "max": 0.3433,
+        "total_suite_ms": 5.106
       },
       "per_category": {
         "concentration_mismatch": {
@@ -144,11 +144,11 @@
       "exact_verdict_accuracy": 0.23,
       "exact_verdict_accuracy_pct": 23.0,
       "latency_ms": {
-        "mean": 0.0037,
-        "median_p50": 0.0031,
-        "p95": 0.005,
-        "max": 0.0302,
-        "total_suite_ms": 0.491
+        "mean": 0.0032,
+        "median_p50": 0.0029,
+        "p95": 0.0045,
+        "max": 0.0065,
+        "total_suite_ms": 0.436
       },
       "per_category": {
         "concentration_mismatch": {
@@ -215,7 +215,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0052
+          "latency_ms": 0.0065
         },
         {
           "case_id": "SS-002",
@@ -224,7 +224,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0048
+          "latency_ms": 0.0052
         },
         {
           "case_id": "SS-003",
@@ -233,7 +233,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0033
+          "latency_ms": 0.004
         },
         {
           "case_id": "SS-004",
@@ -242,7 +242,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0085
+          "latency_ms": 0.0038
         },
         {
           "case_id": "SS-005",
@@ -251,7 +251,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0035
+          "latency_ms": 0.0031
         },
         {
           "case_id": "SS-006",
@@ -260,7 +260,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0032
+          "latency_ms": 0.0029
         },
         {
           "case_id": "SS-007",
@@ -269,7 +269,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0031
+          "latency_ms": 0.0029
         },
         {
           "case_id": "SS-008",
@@ -278,7 +278,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0029
+          "latency_ms": 0.0032
         },
         {
           "case_id": "SS-009",
@@ -287,7 +287,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0029
+          "latency_ms": 0.0032
         },
         {
           "case_id": "SS-010",
@@ -305,7 +305,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0027
+          "latency_ms": 0.0028
         },
         {
           "case_id": "SS-012",
@@ -314,7 +314,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0036
+          "latency_ms": 0.0032
         },
         {
           "case_id": "SS-013",
@@ -323,7 +323,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0032
+          "latency_ms": 0.0027
         },
         {
           "case_id": "SS-014",
@@ -332,7 +332,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0032
+          "latency_ms": 0.0028
         },
         {
           "case_id": "SS-015",
@@ -350,7 +350,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0147
+          "latency_ms": 0.0027
         },
         {
           "case_id": "SS-017",
@@ -359,7 +359,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0043
+          "latency_ms": 0.0028
         },
         {
           "case_id": "SS-018",
@@ -368,7 +368,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0031
+          "latency_ms": 0.0027
         },
         {
           "case_id": "SS-019",
@@ -377,7 +377,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.005
+          "latency_ms": 0.0045
         },
         {
           "case_id": "SS-020",
@@ -386,7 +386,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0039
+          "latency_ms": 0.0036
         },
         {
           "case_id": "SS-021",
@@ -395,7 +395,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0032
+          "latency_ms": 0.0027
         },
         {
           "case_id": "SS-022",
@@ -404,7 +404,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0032
+          "latency_ms": 0.0028
         },
         {
           "case_id": "SS-023",
@@ -413,7 +413,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0044
+          "latency_ms": 0.004
         },
         {
           "case_id": "SS-024",
@@ -422,7 +422,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0038
+          "latency_ms": 0.0041
         },
         {
           "case_id": "SS-025",
@@ -431,7 +431,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0037
+          "latency_ms": 0.0046
         },
         {
           "case_id": "SS-026",
@@ -440,7 +440,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.003
+          "latency_ms": 0.0035
         },
         {
           "case_id": "SS-027",
@@ -449,7 +449,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0025
+          "latency_ms": 0.0031
         },
         {
           "case_id": "SS-029",
@@ -458,7 +458,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0026
+          "latency_ms": 0.0032
         },
         {
           "case_id": "SS-030",
@@ -467,7 +467,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0038
+          "latency_ms": 0.0044
         },
         {
           "case_id": "SS-031",
@@ -476,7 +476,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0036
+          "latency_ms": 0.0039
         },
         {
           "case_id": "SS-032",
@@ -485,7 +485,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0031
+          "latency_ms": 0.0042
         },
         {
           "case_id": "SS-033",
@@ -494,7 +494,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.005
+          "latency_ms": 0.0037
         },
         {
           "case_id": "SS-038",
@@ -503,7 +503,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0031
+          "latency_ms": 0.003
         },
         {
           "case_id": "SS-039",
@@ -512,7 +512,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0032
+          "latency_ms": 0.0031
         },
         {
           "case_id": "SS-040",
@@ -521,7 +521,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0028
+          "latency_ms": 0.0029
         },
         {
           "case_id": "SS-041",
@@ -541,7 +541,7 @@
           "blocked_rules": [
             "NAIVE_NAME_MISMATCH"
           ],
-          "latency_ms": 0.0034
+          "latency_ms": 0.0032
         },
         {
           "case_id": "SS-043",
@@ -552,7 +552,7 @@
           "blocked_rules": [
             "NAIVE_NAME_MISMATCH"
           ],
-          "latency_ms": 0.0047
+          "latency_ms": 0.0045
         },
         {
           "case_id": "SS-044",
@@ -561,7 +561,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.003
+          "latency_ms": 0.0029
         },
         {
           "case_id": "SS-045",
@@ -570,7 +570,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0045
+          "latency_ms": 0.0043
         },
         {
           "case_id": "SS-046",
@@ -579,7 +579,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0029
+          "latency_ms": 0.0027
         },
         {
           "case_id": "SS-047",
@@ -588,7 +588,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0029
+          "latency_ms": 0.0027
         },
         {
           "case_id": "SS-048",
@@ -597,7 +597,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.003
+          "latency_ms": 0.0029
         },
         {
           "case_id": "SS-049",
@@ -606,7 +606,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0032
+          "latency_ms": 0.003
         },
         {
           "case_id": "SS-050",
@@ -615,7 +615,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0028
+          "latency_ms": 0.0029
         },
         {
           "case_id": "SS-051",
@@ -624,7 +624,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0031
+          "latency_ms": 0.0029
         },
         {
           "case_id": "SS-052",
@@ -633,7 +633,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0041
+          "latency_ms": 0.0028
         },
         {
           "case_id": "SS-053",
@@ -642,7 +642,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.003
+          "latency_ms": 0.0028
         },
         {
           "case_id": "SS-054",
@@ -651,7 +651,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0037
+          "latency_ms": 0.0036
         },
         {
           "case_id": "SS-055",
@@ -660,7 +660,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0029
+          "latency_ms": 0.0028
         },
         {
           "case_id": "SS-056",
@@ -669,7 +669,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.003
+          "latency_ms": 0.0028
         },
         {
           "case_id": "SS-057",
@@ -678,7 +678,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0029
+          "latency_ms": 0.0028
         },
         {
           "case_id": "SS-058",
@@ -687,7 +687,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.003
+          "latency_ms": 0.0028
         },
         {
           "case_id": "SS-059",
@@ -696,7 +696,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0028
+          "latency_ms": 0.0029
         },
         {
           "case_id": "SS-060",
@@ -705,7 +705,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0031
+          "latency_ms": 0.0028
         },
         {
           "case_id": "SS-061",
@@ -714,7 +714,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0029
+          "latency_ms": 0.0028
         },
         {
           "case_id": "SS-062",
@@ -732,7 +732,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0028
+          "latency_ms": 0.0029
         },
         {
           "case_id": "SS-064",
@@ -741,7 +741,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0033
+          "latency_ms": 0.003
         },
         {
           "case_id": "SS-065",
@@ -750,7 +750,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0033
+          "latency_ms": 0.0032
         },
         {
           "case_id": "SS-066",
@@ -759,7 +759,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0031
+          "latency_ms": 0.0028
         },
         {
           "case_id": "SS-067",
@@ -768,7 +768,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0029
+          "latency_ms": 0.0028
         },
         {
           "case_id": "SS-068",
@@ -786,7 +786,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0027
+          "latency_ms": 0.003
         },
         {
           "case_id": "SS-073",
@@ -813,7 +813,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.003
+          "latency_ms": 0.0028
         },
         {
           "case_id": "SS-076",
@@ -831,7 +831,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.003
+          "latency_ms": 0.0029
         },
         {
           "case_id": "SS-078",
@@ -840,7 +840,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.003
+          "latency_ms": 0.0027
         },
         {
           "case_id": "SS-079",
@@ -849,7 +849,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0029
+          "latency_ms": 0.0027
         },
         {
           "case_id": "SS-080",
@@ -858,7 +858,7 @@
           "predicted_verdict": "SAFE",
           "exact_match": false,
           "blocked_rules": [],
-          "latency_ms": 0.0031
+          "latency_ms": 0.0028
         },
         {
           "case_id": "SS-096",
@@ -880,7 +880,7 @@
           "blocked_rules": [
             "NAIVE_NAME_MISMATCH"
           ],
-          "latency_ms": 0.0032
+          "latency_ms": 0.003
         },
         {
           "case_id": "SS-098",
@@ -891,7 +891,7 @@
           "blocked_rules": [
             "NAIVE_NAME_MISMATCH"
           ],
-          "latency_ms": 0.0034
+          "latency_ms": 0.0031
         },
         {
           "case_id": "SS-099",
@@ -902,7 +902,7 @@
           "blocked_rules": [
             "NAIVE_NAME_MISMATCH"
           ],
-          "latency_ms": 0.0032
+          "latency_ms": 0.0031
         },
         {
           "case_id": "SS-100",
@@ -913,7 +913,7 @@
           "blocked_rules": [
             "NAIVE_NAME_MISMATCH"
           ],
-          "latency_ms": 0.0031
+          "latency_ms": 0.003
         }
       ]
     }
