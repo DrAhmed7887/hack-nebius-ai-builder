@@ -239,12 +239,18 @@ class SafetyFirewall:
         if re.search(r"\biron\b", norm) or "ferric gluconate" in norm:
             return "iron"
 
-        # Strip common salt descriptors for intra-ingredient comparison
+        # Strip common dosage-form / USP / salt descriptors for intra-ingredient comparison
+        norm = re.sub(r",?\s*\busp\b", "", norm).strip()
+        for form_token in (" for injection", " injection", " solution", " concentrate"):
+            if norm.endswith(form_token):
+                norm = norm[: -len(form_token)].strip()
+
         salt_tokens = [
             " sodium succinate",
             " sodium phosphate",
             " bitartrate",
             " hydrochloride",
+            " hcl",
             " sulfate",
             " bromide",
             " citrate",

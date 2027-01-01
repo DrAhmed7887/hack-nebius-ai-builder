@@ -18,7 +18,10 @@ Every headline metric reported in `README.md`, `JUDGES.md`, and `web/index.html`
 | **False-block rate on verified `SAFE` swaps (`n=20`)** | `25.0%` (`5/20` falsely blocked on USAN/INN and 1:1 IV PPI equivalents) | `0.0%` (`0/20` falsely blocked) | `outputs/eval_summary.json` (`systems.*.false_block_rate_pct`) |
 | **Exact 3-class verdict accuracy (`n=100`)** | `23.0%` (`23/100`) | `100.0%` (`100/100`) | `outputs/eval_summary.json` (`systems.*.exact_verdict_accuracy_pct`) |
 | **Deterministic per-case execution latency** | `<0.01 ms` mean | `<0.05 ms` mean (`~0.02-0.04 ms` mean, `<4 ms` for full 100-case suite) | `outputs/eval_summary.json` (`systems.safety_firewall.latency_ms`) |
-| **Automated pytest suite pass count** | N/A | `57 passed, 0 failed` (`21` core unit + `12` benchmark/UI + `6` CLI/API + `18` adversarial clinical & WCAG AA audit tests) | `PYTHONPATH=. uv run --with pytest --with httpx --with pydantic pytest -q` |
+| **Automated pytest suite pass count** | N/A | `64 passed, 0 failed` (`21` core + `12` benchmark/UI + `6` CLI/API + `7` openFDA/Tavily-Extract/agent + `18` adversarial clinical & WCAG AA tests) | `PYTHONPATH=. uv run --with pytest --with httpx --with pydantic pytest -q` |
+| **Live Nebius `Nemotron-3.5-Super-VL` PNG Vial OCR (`n=6`)** | N/A | `100.0%` (`6/6` safety verdicts, `6/6` exact NDCs, `8.06 s` mean) | `outputs/nebius_live_benchmark.json` (`part_a_multimodal_vial_ocr`) |
+| **Live Hard Ablation (`n=15`): Pure `Nemotron-3.5-Super-VL` vs ShortageShield** | `13.3%` (`2/15`, `11` escapes) | Pure Nemotron: `73.3%` (`11/15`, `1` lethal escape, `3` downgrades) → **ShortageShield: `100.0%` (`15/15`, `0` escapes)** | `outputs/nebius_live_benchmark.json` (`part_b_adversarial_ablation`) |
+| **Live federal openFDA Drug Shortages + SPL checks (`n=6` drugs)** | N/A | `6/6` live SPL profiles (`hydromorphone` & `methotrexate` active shortages verified live) | `outputs/nebius_live_benchmark.json` (`part_c_live_openfda_grounding`) |
 
 ## Per-category benchmark audit
 

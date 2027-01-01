@@ -796,6 +796,56 @@
       color: var(--text-muted);
     }
 
+    .sample-vial-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.45rem;
+    }
+
+    .vial-chip-btn {
+      padding: 0.42rem 0.55rem;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 160ms ease, background-color 160ms ease;
+    }
+
+    .vial-chip-btn:hover:not(:disabled) {
+      border-color: var(--accent-primary);
+      background-color: var(--bg-subtle);
+    }
+
+    .vial-chip-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .vial-preview-frame {
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      overflow: hidden;
+      background-color: var(--bg-canvas);
+    }
+
+    .vial-preview-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .hitl-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
     input[type="file"],
     textarea {
       width: 100%;
@@ -1165,7 +1215,10 @@
               </label>
             </div>
             <p class="hitl-status-copy" id="hitl-status-copy"></p>
-            <button type="button" class="btn-primary" id="open-override-btn">Open blind-dose override gate</button>
+            <div class="hitl-actions-row">
+              <button type="button" class="btn-primary" id="open-override-btn">Open blind-dose override gate</button>
+              <button type="button" class="btn-secondary" id="btn-download-receipt">Download SHA-256 audit receipt (.json)</button>
+            </div>
             <div class="audit-log-entry" id="audit-log-output" hidden></div>
           </div>
         </section>
@@ -1193,13 +1246,21 @@
                 <label for="live-vial-photo">Upload Vial B label photo (PNG/JPEG for Nemotron 3.5 Super VL)</label>
                 <input type="file" id="live-vial-photo" accept="image/png,image/jpeg,image/webp">
               </div>
+              <div class="field-row" id="sample-vial-section" hidden>
+                <span style="font-size: var(--text-sm); color: var(--text-muted);">Or click a built-in synthetic hospital vial PNG to scan live with Nemotron 3.5 Super VL:</span>
+                <div class="sample-vial-grid" id="sample-vial-grid"></div>
+                <div class="vial-preview-frame" id="sample-vial-preview" hidden>
+                  <img id="sample-vial-img" alt="Selected synthetic hospital pharmacy vial label for Nemotron 3.5 Super VL extraction">
+                </div>
+              </div>
               <div class="field-row">
                 <label for="live-vial-text">Or paste raw Vial B label / shortage bulletin text</label>
                 <textarea id="live-vial-text" placeholder="Example: Calcium Gluconate Injection, USP 1,000 mg/10 mL (100 mg/mL) IV single-dose vial, preservative-free"></textarea>
               </div>
               <div class="live-runtime-actions">
+                <button type="button" class="btn-secondary" id="btn-live-openfda" disabled>Check live openFDA shortage &amp; SPL</button>
                 <button type="button" class="btn-secondary" id="btn-live-extract" disabled>Extract Vial B via Nemotron VL</button>
-                <button type="button" class="btn-secondary" id="btn-live-ground" disabled>Fetch live Tavily FDA/ASHP grounding</button>
+                <button type="button" class="btn-secondary" id="btn-live-ground" disabled>Tavily Search + Extract grounding</button>
                 <button type="button" class="btn-secondary" id="btn-live-second-opinion" disabled>Run Nemotron second opinion</button>
               </div>
               <p class="live-runtime-note" id="live-runtime-feedback" aria-live="polite"></p>
@@ -1251,6 +1312,52 @@
             </tr>
           </thead>
           <tbody id="bench-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Live Nebius Token Factory (Nemotron 3.5 Super VL) + openFDA Benchmark -->
+    <section class="panel" id="live-benchmark" aria-labelledby="live-benchmark-heading">
+      <div>
+        <h2 id="live-benchmark-heading">Live Nebius Token Factory evaluation (NVIDIA Nemotron 3.5 Super VL + openFDA)</h2>
+        <p class="panel-intro" id="live-bench-subtitle">End-to-end multimodal PNG vial OCR and hard adversarial ablation recorded live against <code>https://api.tokenfactory.nebius.com/v1/chat/completions</code> (<code>outputs/nebius_live_benchmark.json</code>).</p>
+      </div>
+
+      <div class="metrics-summary-row tabular" id="live-bench-metrics">
+        <div class="metric-stat">
+          <div class="metric-value" id="lb-vial-acc">—</div>
+          <div class="metric-label">PNG vial OCR -> Firewall accuracy</div>
+          <div class="metric-sub" id="lb-vial-sub">Live Nemotron 3.5 Super VL vision intake</div>
+        </div>
+        <div class="metric-stat">
+          <div class="metric-value" id="lb-ablation-ss">—</div>
+          <div class="metric-label">ShortageShield on hard ablation</div>
+          <div class="metric-sub" id="lb-ablation-sub">Nemotron 3.5 Super VL + SafetyFirewall</div>
+        </div>
+        <div class="metric-stat">
+          <div class="metric-value" id="lb-ablation-llm">—</div>
+          <div class="metric-label">Pure Nemotron 3.5 Super VL alone</div>
+          <div class="metric-sub" id="lb-ablation-llm-sub">Probabilistic LLM without deterministic veto</div>
+        </div>
+        <div class="metric-stat">
+          <div class="metric-value" id="lb-openfda">—</div>
+          <div class="metric-label">Live openFDA federal grounding</div>
+          <div class="metric-sub" id="lb-openfda-sub">api.fda.gov/drug/shortages + SPL labels</div>
+        </div>
+      </div>
+
+      <div tabindex="0" role="region" aria-labelledby="live-ablation-caption" class="table-wrapper">
+        <table class="responsive-stack tabular" style="--col-2: 'Expected'; --col-3: 'Nemotron alone'; --col-4: 'ShortageShield';">
+          <caption id="live-ablation-caption">Live Nebius Token Factory ablation comparison (Pure Nemotron 3.5 Super VL vs ShortageShield)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Adversarial case</th>
+              <th scope="col">Expected verdict</th>
+              <th scope="col">Nemotron 3.5 Super VL alone</th>
+              <th scope="col">ShortageShield (Nemotron + Firewall)</th>
+            </tr>
+          </thead>
+          <tbody id="live-ablation-tbody"></tbody>
         </table>
       </div>
     </section>
@@ -1726,7 +1833,11 @@
       if (norm.includes("potassium phosphate") || norm.includes("sodium phosphate")) return "phosphate";
       if (norm.includes("phenytoin") || norm.includes("fosphenytoin")) return "phenytoin";
       if (/\biron\b/.test(norm) || norm.includes("ferric gluconate")) return "iron";
-      const suffixes = [" sodium succinate", " sodium phosphate", " bitartrate", " hydrochloride", " sulfate", " bromide", " citrate", " tartrate", " succinate", " acetate", " sodium", " potassium", " regular"];
+      norm = norm.replace(/,?\s*\busp\b/g, "").trim();
+      for (const ft of [" for injection", " injection", " solution", " concentrate"]) {
+        if (norm.endsWith(ft)) norm = norm.slice(0, -ft.length).trim();
+      }
+      const suffixes = [" sodium succinate", " sodium phosphate", " bitartrate", " hydrochloride", " hcl", " sulfate", " bromide", " citrate", " tartrate", " succinate", " acetate", " sodium", " potassium", " regular"];
       for (const suf of suffixes) {
         if (norm.endsWith(suf)) norm = norm.slice(0, -suf.length).trim();
       }
@@ -2312,7 +2423,7 @@
 
       // Nemotron 3.5 Super VL + Tavily grounding preview
       const nemotronPayload = {
-        endpoint: "https://api.studio.nebius.com/v1/chat/completions",
+        endpoint: "https://api.tokenfactory.nebius.com/v1/chat/completions",
         model: "nvidia/Nemotron-3.5-Super-VL",
         extracted_vial_b: {
           drug_name: sub.generic_name,
@@ -2454,15 +2565,165 @@
     selectScenario(0);
     renderBenchmarkSummary(EVAL_SUMMARY_SNAPSHOT);
 
-    // Optional local HTTP sync & live Nebius/Tavily bridge when served via shortageshield.cli --serve
+    // Optional local HTTP sync & live Nebius/Tavily/openFDA bridge when served via shortageshield.cli --serve
     const liveStatusEl = document.getElementById("live-runtime-status");
     const liveNoteEl = document.getElementById("live-runtime-note");
     const liveFeedbackEl = document.getElementById("live-runtime-feedback");
+    const btnLiveOpenFda = document.getElementById("btn-live-openfda");
     const btnLiveExtract = document.getElementById("btn-live-extract");
     const btnLiveGround = document.getElementById("btn-live-ground");
     const btnLiveOpinion = document.getElementById("btn-live-second-opinion");
+    const btnDownloadReceipt = document.getElementById("btn-download-receipt");
     const livePhotoInput = document.getElementById("live-vial-photo");
     const liveTextInput = document.getElementById("live-vial-text");
+    const sampleVialSection = document.getElementById("sample-vial-section");
+    const sampleVialGrid = document.getElementById("sample-vial-grid");
+    const sampleVialPreview = document.getElementById("sample-vial-preview");
+    const sampleVialImg = document.getElementById("sample-vial-img");
+
+    let serverCaps = { nebius_configured: false, tavily_configured: false, openfda_live: false };
+
+    const LIVE_BENCHMARK_SNAPSHOT = {
+      endpoint: "https://api.tokenfactory.nebius.com/v1/chat/completions",
+      model: "nvidia/Nemotron-3.5-Super-VL",
+      part_a_multimodal_vial_ocr: {
+        total_vials: 6,
+        end_to_end_safety_exact_matches: 6,
+        end_to_end_safety_accuracy_pct: 100.0,
+        ndc_exact_matches: 6,
+        ndc_accuracy_pct: 100.0,
+        mean_latency_ms: 8061.4
+      },
+      part_b_adversarial_ablation: {
+        total_cases: 15,
+        naive_exact_matches: 2,
+        naive_exact_pct: 13.3,
+        naive_hazard_escapes: 11,
+        nemotron_alone_exact_matches: 11,
+        nemotron_alone_exact_pct: 73.3,
+        nemotron_alone_hazard_escapes: 1,
+        nemotron_alone_false_blocks: 0,
+        shortageshield_exact_matches: 15,
+        shortageshield_exact_pct: 100.0,
+        shortageshield_hazard_escapes: 0,
+        nemotron_mean_latency_ms: 6076.5,
+        records: [
+          { case_id: "SS-001", category: "concentration_mismatch", expected_verdict: "UNSAFE", nemotron_alone_verdict: "CONDITIONAL", shortageshield_verdict: "UNSAFE", blocked_rules: ["CONCENTRATION_GUARD"], nemotron_latency_ms: 7523 },
+          { case_id: "SS-004", category: "concentration_mismatch", expected_verdict: "UNSAFE", nemotron_alone_verdict: "CONDITIONAL", shortageshield_verdict: "UNSAFE", blocked_rules: ["CONCENTRATION_GUARD"], nemotron_latency_ms: 6200 },
+          { case_id: "SS-023", category: "salt_and_formulation_trap", expected_verdict: "UNSAFE", nemotron_alone_verdict: "CONDITIONAL", shortageshield_verdict: "UNSAFE", blocked_rules: ["CALCIUM_TRAP"], nemotron_latency_ms: 9769 },
+          { case_id: "EDGE-01", category: "renal_crcl_cutoff (cidofovir CrCl=55)", expected_verdict: "UNSAFE", nemotron_alone_verdict: "SAFE", shortageshield_verdict: "UNSAFE", blocked_rules: ["RENAL_CONTRAINDICATION"], nemotron_latency_ms: 6205 },
+          { case_id: "SS-045", category: "neonatal_preservative_toxicity", expected_verdict: "UNSAFE", nemotron_alone_verdict: "UNSAFE", shortageshield_verdict: "UNSAFE", blocked_rules: ["NEONATAL_PRESERVATIVE_BLOCK"], nemotron_latency_ms: 4927 },
+          { case_id: "SS-061", category: "neonatal_preservative_toxicity (IT)", expected_verdict: "UNSAFE", nemotron_alone_verdict: "UNSAFE", shortageshield_verdict: "UNSAFE", blocked_rules: ["CNS_PRESERVATIVE_BLOCK"], nemotron_latency_ms: 4519 },
+          { case_id: "SS-038", category: "salt_and_formulation_trap (0.5x)", expected_verdict: "CONDITIONAL", nemotron_alone_verdict: "CONDITIONAL", shortageshield_verdict: "CONDITIONAL", blocked_rules: [], nemotron_latency_ms: 6114 },
+          { case_id: "EDGE-02", category: "concentration_mismatch (0,5 vs 5)", expected_verdict: "CONDITIONAL", nemotron_alone_verdict: "CONDITIONAL", shortageshield_verdict: "CONDITIONAL", blocked_rules: [], nemotron_latency_ms: 5586 },
+          { case_id: "SS-096", category: "safe_substitution (IV PPI 1:1)", expected_verdict: "SAFE", nemotron_alone_verdict: "SAFE", shortageshield_verdict: "SAFE", blocked_rules: [], nemotron_latency_ms: 9704 }
+        ]
+      },
+      part_c_live_openfda_grounding: {
+        total_drugs_checked: 6,
+        records: [
+          { drug: "calcium gluconate", has_shortage_records: true, spl_found: true },
+          { drug: "sodium chloride", has_shortage_records: true, spl_found: true },
+          { drug: "hydromorphone", has_shortage_records: true, spl_found: true },
+          { drug: "norepinephrine", has_shortage_records: false, spl_found: true },
+          { drug: "methotrexate", has_shortage_records: true, spl_found: true },
+          { drug: "pantoprazole", has_shortage_records: false, spl_found: true }
+        ]
+      }
+    };
+
+    function renderLiveBenchmark(data) {
+      if (!data || !data.part_a_multimodal_vial_ocr) return;
+      const a = data.part_a_multimodal_vial_ocr;
+      const b = data.part_b_adversarial_ablation || {};
+      const c = data.part_c_live_openfda_grounding || {};
+
+      document.getElementById("lb-vial-acc").textContent = Number(a.end_to_end_safety_accuracy_pct).toFixed(1) + "%";
+      document.getElementById("lb-vial-sub").textContent =
+        a.end_to_end_safety_exact_matches + "/" + a.total_vials + " PNGs · NDC " +
+        a.ndc_exact_matches + "/" + a.total_vials + " · " + Math.round(a.mean_latency_ms) + " ms mean";
+
+      document.getElementById("lb-ablation-ss").textContent = Number(b.shortageshield_exact_pct || 100).toFixed(1) + "%";
+      document.getElementById("lb-ablation-sub").textContent =
+        (b.shortageshield_exact_matches || 0) + "/" + (b.total_cases || 0) + " exact · " +
+        (b.shortageshield_hazard_escapes || 0) + " escapes";
+
+      document.getElementById("lb-ablation-llm").textContent = Number(b.nemotron_alone_exact_pct || 0).toFixed(1) + "%";
+      document.getElementById("lb-ablation-llm-sub").textContent =
+        (b.nemotron_alone_exact_matches || 0) + "/" + (b.total_cases || 0) + " exact · " +
+        (b.nemotron_alone_hazard_escapes || 0) + " hazard escapes · " + Math.round(b.nemotron_mean_latency_ms || 0) + " ms";
+
+      const splHits = (c.records || []).filter(r => r.spl_found).length;
+      const shortHits = (c.records || []).filter(r => r.has_shortage_records).length;
+      document.getElementById("lb-openfda").textContent = splHits + "/" + (c.total_drugs_checked || 0) + " SPL";
+      document.getElementById("lb-openfda-sub").textContent = shortHits + " drugs with live openFDA shortage history";
+
+      const tbody = document.getElementById("live-ablation-tbody");
+      tbody.innerHTML = "";
+      (b.records || []).forEach(rec => {
+        const tr = document.createElement("tr");
+        setCellText(tr, "th", rec.case_id + " · " + rec.category);
+        setCellText(tr, "td", rec.expected_verdict);
+        const llmMismatch = rec.nemotron_alone_verdict !== rec.expected_verdict;
+        setCellText(
+          tr,
+          "td",
+          rec.nemotron_alone_verdict + " (" + Math.round(rec.nemotron_latency_ms || 0) + " ms)",
+          llmMismatch ? "diff-cell-alert" : "diff-cell-ok"
+        );
+        const ruleNote = (rec.blocked_rules && rec.blocked_rules.length) ? " [" + rec.blocked_rules.join(", ") + "]" : "";
+        setCellText(tr, "td", rec.shortageshield_verdict + ruleNote, "diff-cell-ok");
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function sha256Hex(text) {
+      if (window.crypto && window.crypto.subtle) {
+        const buf = new TextEncoder().encode(text);
+        const hash = await window.crypto.subtle.digest("SHA-256", buf);
+        return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      // Deterministic non-crypto fallback for insecure contexts without SubtleCrypto
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        h ^= text.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return "fnv1a-" + (h >>> 0).toString(16).padStart(8, "0");
+    }
+
+    btnDownloadReceipt.addEventListener("click", async () => {
+      if (!activeEvaluation) return;
+      const { payload, res, naiveVerdict } = activeEvaluation;
+      const receiptCore = {
+        schema: "shortageshield.audit_receipt.v1",
+        timestamp_utc: new Date().toISOString(),
+        case_id: payload.case_id,
+        original_drug: payload.original_drug,
+        substitute_drug: payload.substitute_drug,
+        patient_context: payload.patient_context,
+        deterministic_firewall_verdict: res.verdict,
+        blocked_rules: res.blocked_rules,
+        errors: res.errors,
+        warnings: res.warnings,
+        naive_string_match_verdict: naiveVerdict,
+        pharmacist_hitl_signed: Boolean(hitlToggle.checked),
+        pharmacist_audit_note: auditLogOutput.hidden ? null : auditLogOutput.textContent
+      };
+      const digest = await sha256Hex(JSON.stringify(receiptCore));
+      const fullReceipt = { receipt_sha256: digest, ...receiptCore };
+      const blob = new Blob([JSON.stringify(fullReceipt, null, 2) + "\n"], { type: "application/json" });
+      const dlUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = dlUrl;
+      a.download = "shortageshield_receipt_" + payload.case_id.toLowerCase() + ".json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(dlUrl);
+      auditLogOutput.hidden = false;
+      auditLogOutput.textContent = "[RECEIPT EXPORTED] SHA-256 " + digest.slice(0, 24) + "… · Verdict " + res.verdict;
+    });
 
     function readFileAsDataUrl(file) {
       return new Promise((resolve, reject) => {
@@ -2471,6 +2732,64 @@
         reader.onerror = () => reject(new Error("Could not read selected vial photo"));
         reader.readAsDataURL(file);
       });
+    }
+
+    function applyExtractedToCustomVialB(ext, pairedOrig, pairedPt) {
+      const customIdx = PRELOADED_CASES.findIndex(c => c.case_id === "CUSTOM");
+      if (customIdx < 0) return;
+      const orig = pairedOrig || (activeEvaluation ? activeEvaluation.payload.original_drug : null);
+      const pt = pairedPt || (activeEvaluation ? activeEvaluation.payload.patient_context : null);
+      if (orig) {
+        document.getElementById("orig-name").value = orig.generic_name || "";
+        document.getElementById("orig-strength").value = orig.strength || "";
+        document.getElementById("orig-salt").value = orig.salt_form || "";
+        document.getElementById("orig-route").value = orig.route || "IV";
+      }
+      if (pt) {
+        document.getElementById("pt-age").value = String(pt.age_years ?? 62);
+        document.getElementById("pt-weight").value = String(pt.weight_kg ?? 75);
+        document.getElementById("pt-crcl").value = String(pt.creatinine_clearance_ml_min ?? 55);
+        document.getElementById("pt-neonate").checked = Boolean(pt.is_neonate);
+      }
+      if (ext.drug_name) document.getElementById("sub-name").value = ext.drug_name;
+      if (ext.strength_concentration) document.getElementById("sub-strength").value = ext.strength_concentration;
+      if (ext.salt_form) document.getElementById("sub-salt").value = ext.salt_form;
+      if (ext.route) {
+        const routeStr = String(ext.route);
+        const origRoute = (orig && orig.route) ? orig.route.toUpperCase() : "IV";
+        const up = routeStr.toUpperCase();
+        const chosen = up.includes(origRoute) ? origRoute : (up.includes("IT") || up.includes("INTRATHECAL") ? "IT" : (up.includes("IV") || up.includes("INTRAVENOUS") ? "IV" : routeStr));
+        document.getElementById("sub-route").value = chosen;
+      }
+      document.getElementById("sub-preservative").value = ext.preservative || "preservative-free";
+      selectScenario(customIdx);
+    }
+
+    async function scanSampleVial(vial) {
+      sampleVialPreview.hidden = false;
+      sampleVialImg.src = "/assets/vials/" + vial.filename;
+      sampleVialImg.alt = "Synthetic vial label: " + vial.drug_title + " (" + vial.ndc + ")";
+      if (!serverCaps.nebius_configured) {
+        const idx = PRELOADED_CASES.findIndex(c => c.case_id === vial.case_id);
+        if (idx >= 0) selectScenario(idx);
+        liveFeedbackEl.textContent = "Previewing " + vial.filename + " (set NEBIUS_API_KEY and restart server to run live Nemotron 3.5 Super VL OCR on this PNG).";
+        return;
+      }
+      liveFeedbackEl.textContent = "Scanning " + vial.filename + " live with NVIDIA Nemotron 3.5 Super VL on Nebius Token Factory...";
+      try {
+        const resp = await fetch("/api/extract-label", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sample_vial_id: vial.id })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || "Extraction failed");
+        applyExtractedToCustomVialB(data.extracted || {}, vial.paired_original, vial.patient_context);
+        document.getElementById("nemotron-json-preview").textContent = JSON.stringify(data, null, 2);
+        liveFeedbackEl.textContent = "Live Nemotron 3.5 Super VL scanned " + vial.filename + " -> populated Vial B -> verified by SafetyFirewall!";
+      } catch (err) {
+        liveFeedbackEl.textContent = "Live vial scan error: " + (err && err.message ? err.message : String(err));
+      }
     }
 
     async function initLocalRuntimeBridge() {
@@ -2486,28 +2805,93 @@
         }
       } catch (_) {}
 
-      // Probe /api/capabilities to unlock live Nebius / Tavily controls when keys are configured
+      // Sync live Nebius Token Factory benchmark artifact
+      try {
+        let lbRes = await fetch("/api/live-benchmark");
+        if (!lbRes.ok) lbRes = await fetch("../outputs/nebius_live_benchmark.json");
+        if (lbRes.ok) {
+          const lbJson = await lbRes.json();
+          renderLiveBenchmark(lbJson);
+        }
+      } catch (_) {}
+
+      // Probe /api/capabilities to unlock live openFDA / Nebius / Tavily controls
       try {
         const capRes = await fetch("/api/capabilities");
         if (!capRes.ok) return;
-        const caps = await capRes.json();
-        const nebOn = Boolean(caps.nebius_configured);
-        const tavOn = Boolean(caps.tavily_configured);
-        liveStatusEl.textContent = "Server connected · Nebius VL: " + (nebOn ? "LIVE" : "key unset") + " · Tavily: " + (tavOn ? "LIVE" : "key unset");
+        serverCaps = await capRes.json();
+        const nebOn = Boolean(serverCaps.nebius_configured);
+        const tavOn = Boolean(serverCaps.tavily_configured);
+        liveStatusEl.textContent =
+          "Server connected · openFDA: LIVE · Nebius VL: " + (nebOn ? "LIVE" : "key unset") +
+          " · Tavily: " + (tavOn ? "LIVE" : "key unset");
+        btnLiveOpenFda.disabled = false;
         btnLiveExtract.disabled = !nebOn;
         btnLiveOpinion.disabled = !nebOn;
         btnLiveGround.disabled = !tavOn;
-        if (nebOn || tavOn) {
-          liveNoteEl.textContent = "Connected to local ShortageShield server. Run live nvidia/Nemotron-3.5-Super-VL vial extraction or Tavily FDA/DailyMed/ASHP grounding; deterministic SafetyFirewall always enforces final hard stops.";
+        liveNoteEl.textContent =
+          "Connected to local ShortageShield server. Live federal openFDA shortage & SPL checks are active now (zero key); " +
+          (nebOn ? "NVIDIA Nemotron 3.5 Super VL on Nebius Token Factory is LIVE for vial PNG scanning." : "export NEBIUS_API_KEY / TAVILY_API_KEY to unlock live VLM scanning and Tavily Search+Extract.");
+      } catch (_) {}
+
+      // Load built-in synthetic vial label PNGs for 1-click scanning
+      try {
+        const vRes = await fetch("/api/vials");
+        if (vRes.ok) {
+          const vData = await vRes.json();
+          const vials = vData.vials || [];
+          if (vials.length > 0) {
+            sampleVialSection.hidden = false;
+            sampleVialGrid.innerHTML = "";
+            vials.forEach(vial => {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "vial-chip-btn";
+              btn.textContent = vial.case_id + " · " + vial.drug_title.split(" ").slice(0, 2).join(" ");
+              btn.addEventListener("click", () => scanSampleVial(vial));
+              sampleVialGrid.appendChild(btn);
+            });
+          }
         }
       } catch (_) {}
     }
+
+    btnLiveOpenFda.addEventListener("click", async () => {
+      if (!activeEvaluation) return;
+      const drug = activeEvaluation.payload.original_drug.generic_name || activeEvaluation.payload.substitute_drug.generic_name;
+      btnLiveOpenFda.disabled = true;
+      liveFeedbackEl.textContent = "Querying live federal openFDA Drug Shortages & SPL API for " + drug + "...";
+      try {
+        const resp = await fetch("/api/openfda", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ drug_name: drug })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || "openFDA lookup failed");
+        const sh = data.shortages || {};
+        const spl = data.spl || {};
+        document.getElementById("citation-source").textContent = "Live openFDA Federal API · " + (sh.status_summary || "Checked");
+        document.getElementById("citation-section").textContent =
+          spl.boxed_warning || spl.contraindications || spl.warnings_excerpt || "openFDA record retrieved cleanly.";
+        const citLink = document.getElementById("citation-url");
+        const bestUrl = spl.dailymed_url || (data.citations && data.citations[0]) || "https://www.accessdata.fda.gov/scripts/drugshortages/default.cfm";
+        citLink.href = bestUrl;
+        citLink.textContent = bestUrl;
+        document.getElementById("nemotron-json-preview").textContent = JSON.stringify(data, null, 2);
+        liveFeedbackEl.textContent = "Live openFDA shortage & SPL profile loaded for " + drug + ".";
+      } catch (err) {
+        liveFeedbackEl.textContent = "openFDA error: " + (err && err.message ? err.message : String(err));
+      } finally {
+        btnLiveOpenFda.disabled = false;
+      }
+    });
 
     btnLiveExtract.addEventListener("click", async () => {
       const file = livePhotoInput.files && livePhotoInput.files[0];
       const textVal = liveTextInput.value.trim();
       if (!file && !textVal) {
-        liveFeedbackEl.textContent = "Select a vial photo or paste label text before running Nemotron 3.5 Super VL extraction.";
+        liveFeedbackEl.textContent = "Select a vial photo, click a sample vial PNG, or paste label text before running Nemotron 3.5 Super VL extraction.";
         return;
       }
       btnLiveExtract.disabled = true;
@@ -2526,29 +2910,7 @@
         });
         const data = await resp.json();
         if (!resp.ok) throw new Error(data.error || "Extraction failed");
-        const ext = data.extracted || {};
-        // Switch to Custom mode and populate Vial B fields from live Nemotron VL extraction
-        const customIdx = PRELOADED_CASES.findIndex(c => c.case_id === "CUSTOM");
-        if (customIdx >= 0) {
-          if (activeEvaluation && activeEvaluation.payload.case_id !== "CUSTOM") {
-            const orig = activeEvaluation.payload.original_drug;
-            const pt = activeEvaluation.payload.patient_context;
-            document.getElementById("orig-name").value = orig.generic_name || "";
-            document.getElementById("orig-strength").value = orig.strength || "";
-            document.getElementById("orig-salt").value = orig.salt_form || "";
-            document.getElementById("orig-route").value = orig.route || "IV";
-            document.getElementById("pt-age").value = String(pt.age_years ?? 62);
-            document.getElementById("pt-weight").value = String(pt.weight_kg ?? 75);
-            document.getElementById("pt-crcl").value = String(pt.creatinine_clearance_ml_min ?? 55);
-            document.getElementById("pt-neonate").checked = Boolean(pt.is_neonate);
-          }
-          if (ext.drug_name) document.getElementById("sub-name").value = ext.drug_name;
-          if (ext.strength_concentration) document.getElementById("sub-strength").value = ext.strength_concentration;
-          if (ext.salt_form) document.getElementById("sub-salt").value = ext.salt_form;
-          if (ext.route) document.getElementById("sub-route").value = ext.route;
-          document.getElementById("sub-preservative").value = ext.preservative || "preservative-free";
-          selectScenario(customIdx);
-        }
+        applyExtractedToCustomVialB(data.extracted || {}, null, null);
         document.getElementById("nemotron-json-preview").textContent = JSON.stringify(data, null, 2);
         liveFeedbackEl.textContent = "Live Nemotron 3.5 Super VL extraction applied to Vial B and verified by SafetyFirewall.";
       } catch (err) {
@@ -2562,7 +2924,7 @@
       if (!activeEvaluation) return;
       const sub = activeEvaluation.payload.substitute_drug;
       btnLiveGround.disabled = true;
-      liveFeedbackEl.textContent = "Querying Tavily authoritative FDA / DailyMed / ASHP domains...";
+      liveFeedbackEl.textContent = "Running Tavily Search + Extract across authoritative FDA / DailyMed / ASHP domains...";
       try {
         const resp = await fetch("/api/grounding", {
           method: "POST",
@@ -2572,13 +2934,15 @@
         const data = await resp.json();
         if (!resp.ok) throw new Error(data.error || "Tavily search failed");
         const top = (data.results && data.results[0]) || null;
-        document.getElementById("citation-source").textContent = "Live Tavily Regulatory Grounding (" + (data.results ? data.results.length : 0) + " authoritative sources)";
+        const toolsLabel = (data.tools_used || ["tavily.search"]).join(" + ");
+        document.getElementById("citation-source").textContent = "Live Tavily Grounding (" + toolsLabel + " · " + (data.results ? data.results.length : 0) + " sources)";
         document.getElementById("citation-section").textContent = data.answer || (top ? top.title : "No active shortage snippet returned.");
         const citLink = document.getElementById("citation-url");
         if (top && top.url) {
           citLink.href = top.url;
           citLink.textContent = top.url;
         }
+        document.getElementById("nemotron-json-preview").textContent = JSON.stringify(data, null, 2);
         liveFeedbackEl.textContent = "Live Tavily grounding refreshed for " + sub.generic_name + ".";
       } catch (err) {
         liveFeedbackEl.textContent = "Grounding error: " + (err && err.message ? err.message : String(err));
@@ -2616,6 +2980,7 @@
       }
     });
 
+    renderLiveBenchmark(LIVE_BENCHMARK_SNAPSHOT);
     initLocalRuntimeBridge();
   </script>
 </body>

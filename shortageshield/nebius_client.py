@@ -21,8 +21,8 @@ class NebiusConfig(BaseModel):
     """Configuration for Nebius API."""
     api_key: str = Field(..., description="Nebius API key from environment")
     base_url: str = Field(
-        default="https://api.studio.nebius.com/v1",
-        description="Nebius API base URL"
+        default="https://api.tokenfactory.nebius.com/v1",
+        description="Nebius Token Factory API base URL"
     )
     model: str = Field(
         default="nvidia/Nemotron-3.5-Super-VL",
@@ -85,8 +85,8 @@ class NebiusClient:
         
         self.config = NebiusConfig(
             api_key=self.api_key,
-            base_url=base_url or "https://api.studio.nebius.com/v1",
-            model=model or "nvidia/Nemotron-3.5-Super-VL",
+            base_url=base_url or os.getenv("NEBIUS_BASE_URL") or "https://api.tokenfactory.nebius.com/v1",
+            model=model or os.getenv("NEBIUS_MODEL") or "nvidia/Nemotron-3.5-Super-VL",
             timeout=timeout,
             max_retries=max_retries
         )
@@ -142,6 +142,109 @@ class NebiusClient:
         except httpx.RequestError as e:
             raise NebiusClientError(f"Request failed: {e}") from e
     
+    @staticmethod
+    def _parse_json_message(response: NebiusResponse) -> Dict[str, Any]:
+        """Parse strict JSON from Nemotron 3.5 Super VL responses, tolerating code fences and reasoning traces."""
+        choice0 = response.choices[0]
+        msg = choice0["message"] if isinstance(choice0, dict) else choice0.message
+        content = (msg.get("content") if isinstance(msg, dict) else getattr(msg, "content", None)) or ""
+        cleaned = content.strip()
+        if cleaned.startswith("```"):
+            cleaned = cleaned.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
+        if cleaned:
+            try:
+                return json.loads(cleaned)
+            except json.JSONDecodeError:
+                start = cleaned.find("{")
+                end = cleaned.rfind("}")
+                if start != -1 and end > start:
+                    return json.loads(cleaned[start : end + 1])
+
+        # Fallback: check reasoning_content if a reasoning model hit max_tokens right before emitting content
+        reasoning = (
+            (msg.get("reasoning_content") or msg.get("reasoning"))
+            if isinstance(msg, dict)
+            else (getattr(msg, "reasoning_content", None) or getattr(msg, "reasoning", None))
+        ) or ""
+        start = reasoning.rfind("{")
+        end = reasoning.rfind("}")
+        if start != -1 and end > start:
+            return json.loads(reasoning[start : end + 1])
+        raise json.JSONDecodeError("Empty JSON content in model response", cleaned, 0)
+
+    def extract_drug_label_info_with_meta(
+        self,
+        image_base64: Optional[str] = None,
+        image_url: Optional[str] = None,
+        text_description: Optional[str] = None,
+        image_mime_type: str = "image/jpeg",
+    ) -> Dict[str, Any]:
+        """Extract structured drug label fields and return Nebius request telemetry alongside them."""
+        content_parts = []
+
+        if image_base64:
+            data_url = (
+                image_base64
+                if image_base64.startswith("data:")
+                else f"data:{image_mime_type};base64,{image_base64}"
+            )
+            content_parts.append({
+                "type": "image_url",
+                "image_url": {"url": data_url},
+            })
+        elif image_url:
+            content_parts.append({
+                "type": "image_url",
+                "image_url": {"url": image_url},
+            })
+
+        if text_description:
+            content_parts.append({
+                "type": "text",
+                "text": text_description,
+            })
+
+        system_prompt = """You are a hospital pharmacy technician AI. Extract the following fields from the image or text:
+- drug_name (generic + brand)
+- strength_concentration (e.g., "40 mg/mL")
+- volume (e.g., "10 mL vial")
+- salt_form (e.g., "sodium succinate", "acetate")
+- ndc (if visible)
+- route (IV, IM, PO, etc.)
+- preservative (e.g., "benzyl alcohol 0.9%", or "preservative-free" if stated)
+- expiration / lot (if visible)
+
+Be concise and return strict JSON only with these exact field names. If a field is not legible, return null. Do not hallucinate.
+Example output: {"drug_name": "norepinephrine bitartrate", "strength_concentration": "4 mg/4 mL", "volume": "4 mL vial", "salt_form": "bitartrate", "ndc": "12345-678-90", "route": "IV", "preservative": null, "expiration": "2025-12-31"}"""
+
+        messages = [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": content_parts},
+        ] if content_parts else [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": "Please extract drug information from this label."},
+        ]
+
+        # Nemotron 3.5 Super VL uses reasoning tokens prior to final JSON; allocate 4096 tokens
+        response = self.chat_completion(
+            messages=messages,
+            temperature=0.1,
+            max_tokens=4096,
+            response_format={"type": "json_object"},
+        )
+
+        try:
+            extracted_data = self._parse_json_message(response)
+            return {
+                "extracted": extracted_data,
+                "request_id": response.id,
+                "model": response.model,
+                "usage": response.usage,
+                "endpoint": f"{self.config.base_url}/chat/completions",
+            }
+        except (json.JSONDecodeError, KeyError, IndexError, AttributeError, TypeError) as e:
+            raise NebiusClientError(f"Failed to parse extraction response: {e}") from e
+
     def extract_drug_label_info(
         self,
         image_base64: Optional[str] = None,
@@ -153,85 +256,13 @@ class NebiusClient:
         Extract structured drug information from label image or text.
         
         Uses Nemotron 3.5 Super VL for multimodal understanding.
-        
-        Args:
-            image_base64: Base64 encoded image data or data URI (optional)
-            image_url: URL to image (optional)
-            text_description: Text description of label (optional)
-            image_mime_type: MIME type when image_base64 is raw base64 (default image/jpeg)
-        
-        Returns:
-            Dict with extracted drug information
         """
-        # Build multimodal message
-        content_parts = []
-        
-        if image_base64:
-            data_url = (
-                image_base64
-                if image_base64.startswith("data:")
-                else f"data:{image_mime_type};base64,{image_base64}"
-            )
-            content_parts.append({
-                "type": "image_url",
-                "image_url": {
-                    "url": data_url
-                }
-            })
-        elif image_url:
-            content_parts.append({
-                "type": "image_url",
-                "image_url": {"url": image_url}
-            })
-        
-        if text_description:
-            content_parts.append({
-                "type": "text",
-                "text": text_description
-            })
-        
-        # Add system prompt for structured extraction
-        system_prompt = """You are a hospital pharmacy technician AI. Extract the following fields from the image or text:
-- drug_name (generic + brand)
-- strength_concentration (e.g., "40 mg/mL")
-- volume (e.g., "10 mL vial")
-- salt_form (e.g., "sodium succinate", "acetate")
-- ndc (if visible)
-- route (IV, IM, PO, etc.)
-- preservative (e.g., "benzyl alcohol 0.9%")
-- expiration / lot (if visible)
-
-Return strict JSON only with these exact field names. If a field is not legible, return null. Do not hallucinate.
-Example output: {"drug_name": "norepinephrine bitartrate", "strength_concentration": "4 mg/4 mL", "volume": "4 mL vial", "salt_form": "bitartrate", "ndc": "12345-678-90", "route": "IV", "preservative": null, "expiration": "2025-12-31"}"""
-        
-        messages = [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": content_parts}
-        ] if content_parts else [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": "Please extract drug information from this label."}
-        ]
-        
-        # Request structured JSON response
-        response = self.chat_completion(
-            messages=messages,
-            temperature=0.1,  # Low temperature for deterministic extraction
-            max_tokens=2048,
-            response_format={"type": "json_object"}
-        )
-        
-        # Parse JSON from response
-        try:
-            choice0 = response.choices[0]
-            msg = choice0["message"] if isinstance(choice0, dict) else choice0.message
-            content = (msg.get("content") if isinstance(msg, dict) else getattr(msg, "content", None)) or ""
-            cleaned = content.strip()
-            if cleaned.startswith("```"):
-                cleaned = cleaned.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
-            extracted_data = json.loads(cleaned)
-            return extracted_data
-        except (json.JSONDecodeError, KeyError, IndexError, AttributeError, TypeError) as e:
-            raise NebiusClientError(f"Failed to parse extraction response: {e}") from e
+        return self.extract_drug_label_info_with_meta(
+            image_base64=image_base64,
+            image_url=image_url,
+            text_description=text_description,
+            image_mime_type=image_mime_type,
+        )["extracted"]
     
     def verify_substitution_safety(
         self,
@@ -279,19 +310,13 @@ Substitute Drug: {json.dumps(substitute_drug, indent=2)}"""
         
         response = self.chat_completion(
             messages=messages,
-            temperature=0.3,  # Slightly higher for reasoning
-            max_tokens=2048,
+            temperature=0.2,  # Low temperature for disciplined clinical assessment
+            max_tokens=4096,
             response_format={"type": "json_object"}
         )
         
         try:
-            choice0 = response.choices[0]
-            msg = choice0["message"] if isinstance(choice0, dict) else choice0.message
-            content = (msg.get("content") if isinstance(msg, dict) else getattr(msg, "content", None)) or ""
-            cleaned = content.strip()
-            if cleaned.startswith("```"):
-                cleaned = cleaned.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
-            assessment = json.loads(cleaned)
+            assessment = self._parse_json_message(response)
             return assessment
         except (json.JSONDecodeError, KeyError, IndexError, AttributeError, TypeError) as e:
             raise NebiusClientError(f"Failed to parse safety assessment: {e}") from e
@@ -389,10 +414,48 @@ class TavilyVerifier:
                 "has_shortage_info": len(authoritative_results) > 0,
                 "results": authoritative_results[:3],  # Top 3 authoritative
                 "answer": response.get("answer"),
-                "citations": [r.get("url") for r in authoritative_results[:3]]
+                "citations": [r.get("url") for r in authoritative_results[:3]],
+                "tools_used": ["tavily.search"],
             }
         except Exception as e:
             raise NebiusClientError(f"Tavily search failed: {e}") from e
+
+    def extract_regulatory_spl(self, urls: List[str], max_chars: int = 1200) -> List[Dict[str, Any]]:
+        """Use Tavily Extract to pull verbatim FDA SPL / ASHP warning excerpts from authoritative URLs."""
+        clean_urls = [u for u in urls if u and any(d in u for d in self.AUTHORITATIVE_DOMAINS)][:2]
+        if not clean_urls or not hasattr(self.client, "extract"):
+            return []
+        try:
+            resp = self.client.extract(urls=clean_urls)
+            extracted = []
+            for item in resp.get("results", []):
+                raw = (item.get("raw_content") or "").strip()
+                extracted.append(
+                    {
+                        "url": item.get("url"),
+                        "excerpt": raw[:max_chars],
+                    }
+                )
+            return extracted
+        except Exception:
+            return []
+
+    def ground_and_extract(
+        self,
+        drug_name: str,
+        salt_form: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Run two-stage Tavily Search -> Tavily Extract regulatory grounding pipeline."""
+        search_result = self.search_drug_shortage_info(drug_name=drug_name, salt_form=salt_form)
+        extracted_docs = self.extract_regulatory_spl(search_result.get("citations", []))
+        tools_used = list(search_result.get("tools_used", ["tavily.search"]))
+        if extracted_docs:
+            tools_used.append("tavily.extract")
+        return {
+            **search_result,
+            "extracted_documents": extracted_docs,
+            "tools_used": tools_used,
+        }
 
 
 # Factory function for easy client creation

@@ -41,17 +41,16 @@ Open `http://127.0.0.1:8080` in a clean 1440×900 browser window (no personal bo
 - **Voiceover:**  
   "For quantitative conversions like norepinephrine base to bitartrate, ShortageShield issues a `CONDITIONAL` hold and forces a blind-dose recalculation gate before unlocking dispensing. Meanwhile, verified 1:1 ASHP shortage equivalents like IV pantoprazole to esomeprazole pass with zero false blocks."
 
-### 1:25 – 2:10 | Live Nebius Token Factory (`nvidia/Nemotron-3.5-Super-VL`) + Tavily Grounding
+### 1:25 – 2:10 | Live Nebius Token Factory (`nvidia/Nemotron-3.5-Super-VL`) + openFDA + Tavily Search & Extract
 - **On screen:**
-  1. Scroll to the **Nebius Nemotron 3.5 Super VL and Tavily citations** panel.
-  2. Upload a vial photo (or paste raw label text: `Calcium Gluconate Injection USP 100 mg/mL IV 10 mL vial, preservative-free`) and click **Extract Vial B via Nemotron VL**.
-  3. Show the live JSON response returned directly from `https://api.studio.nebius.com/v1/chat/completions` (`nvidia/Nemotron-3.5-Super-VL`), automatically populating Vial B and triggering `SafetyFirewall`.
-  4. Click **Fetch live Tavily FDA/ASHP grounding** and show live authoritative `fda.gov` / `dailymed.nlm.nih.gov` / `ashp.org` citations refresh.
+  1. Scroll to the **Live Nebius + Tavily Runtime Bridge** panel.
+  2. Click built-in hospital vial PNG chip **`SS-023 · Calcium Gluconate`** (or **`SS-045 · Bacteriostatic NaCl`**) — show the actual vial label photo appear and watch live `nvidia/Nemotron-3.5-Super-VL` on `https://api.tokenfactory.nebius.com/v1/chat/completions` extract NDC, concentration, salt, and preservative into Vial B and fire `SafetyFirewall`.
+  3. Click **Check live openFDA shortage & SPL** (works live with zero API key!) and **Tavily Search + Extract grounding** to pull live FDA/DailyMed/ASHP shortage bulletins and boxed warnings.
+  4. Click **Download SHA-256 audit receipt (.json)** to show tamper-evident P&T pharmacy logging.
 - **Voiceover:**  
-  "Here is how we use our Nebius and partner stack at runtime. Clicking **Extract Vial B** calls **NVIDIA Nemotron 3.5 Super VL** directly on **Nebius Token Factory** to parse vial photos or shortage bulletins into strict JSON—no third-party routers. Clicking **Tavily grounding** queries Tavily Search restricted to FDA, DailyMed, and ASHP domains for live shortage status and boxed warnings. Even if we request an LLM second opinion, our deterministic firewall always retains final veto power."
+  "Here is our live Nebius and partner stack in action. Clicking any hospital vial photo sends the PNG directly to **NVIDIA Nemotron 3.5 Super VL** on **Nebius Token Factory**—no third-party routers—achieving 100% end-to-end vision-to-safety and NDC accuracy across all 6 test vials. Clicking **openFDA** and **Tavily Search + Extract** pulls live federal shortage status and verbatim SPL boxed warnings. And every decision exports a tamper-evident SHA-256 pharmacy audit receipt."
 
-### 2:10 – 2:40 | 100-Case FDA SPL Benchmark & CLI Verification
-- **On screen:** Scroll to the **100-case FDA SPL benchmark** table, then briefly flash terminal running:
-  `python3 -m shortageshield.cli --demo` and `pytest -q` (`57 passed`).
+### 2:10 – 2:45 | Live Nebius Ablation + 100-Case FDA SPL Benchmark
+- **On screen:** Scroll to the **Live Nebius Token Factory Evaluation** table (`Pure Nemotron 73.3%` with `EDGE-01` cidofovir `CrCl=55` lethal escape vs **`ShortageShield 100.0%`**, `0` escapes) and the 100-case benchmark (`65/65` traps blocked, `64 passed` pytest).
 - **Voiceover:**  
-  "Across 100 public FDA SPL shortage cases—with zero patient data—ShortageShield blocks 100% of lethal traps (65 out of 65 versus 12.3% for naive matching), achieves 0% false blocks on safe equivalents, and passes all 57 automated clinical and accessibility tests. ShortageShield is Apache-2.0 open source and ready to verify offline or live with your Nebius and Tavily keys in 60 seconds. Thanks for watching."
+  "Why combine Nemotron 3.5 Super VL with a deterministic firewall? On our live 15-case adversarial ablation on Nebius Token Factory, Nemotron alone scored 73.3%—missing an exact CrCl-55 cidofovir FDA Boxed Warning and softening three lethal traps like hydromorphone 1 versus 2 mg/mL to conditional. Pairing Nemotron's multimodal vision with our sub-0.05 millisecond `SafetyFirewall` hits 100% with zero escapes—and 65 out of 65 across our 100-case FDA SPL benchmark, verified by 64 automated tests. Apache-2.0 open source, ready to run in 60 seconds. Thanks for watching."

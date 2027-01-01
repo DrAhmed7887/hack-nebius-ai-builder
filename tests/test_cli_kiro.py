@@ -206,14 +206,18 @@ def test_real_cli_server_live_extract_and_grounding_mocks():
         fake_nebius_ctx.__enter__ = Mock(return_value=fake_nebius_instance)
         fake_nebius_ctx.__exit__ = Mock(return_value=None)
 
-        fake_tavily_instance = Mock()
-        fake_tavily_instance.search_drug_shortage_info.return_value = {
+        fake_tavily_payload = {
             "query": "FDA drug shortage calcium gluconate",
             "has_shortage_info": True,
             "results": [{"url": "https://www.fda.gov/drugs/shortages", "title": "FDA Shortage"}],
             "answer": "Calcium gluconate shortage active.",
             "citations": ["https://www.fda.gov/drugs/shortages"],
+            "tools_used": ["tavily.search", "tavily.extract"],
+            "extracted_documents": [],
         }
+        fake_tavily_instance = Mock()
+        fake_tavily_instance.search_drug_shortage_info.return_value = fake_tavily_payload
+        fake_tavily_instance.ground_and_extract.return_value = fake_tavily_payload
 
         with patch.dict(os.environ, {"NEBIUS_API_KEY": "test-nebius", "TAVILY_API_KEY": "test-tavily"}):
             with patch("shortageshield.nebius_client.NebiusClient", return_value=fake_nebius_ctx):

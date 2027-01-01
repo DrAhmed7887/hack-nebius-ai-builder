@@ -12,6 +12,7 @@ __version__ = "0.1.0"
 __author__ = "ShortageShield Contributors"
 __license__ = "Apache-2.0"
 
+from .agent import ShortageShieldAgent, compute_audit_receipt_sha256, normalize_vlm_extraction
 from .baseline import naive_string_match_substitution
 from .firewall import (
     DrugInfo,
@@ -21,6 +22,7 @@ from .firewall import (
     SafetyVerdict,
     evaluate_drug_substitution,
 )
+from .regulatory import OpenFDAShortagesClient
 
 _NEBIUS_EXPORTS = {
     "NebiusClient",
@@ -55,7 +57,7 @@ def __getattr__(name: str) -> Any:
 
 
 __all__ = [
-    # Firewall & Baseline (pure stdlib)
+    # Firewall, Baseline, Regulatory & Agent (pure stdlib core)
     "SafetyFirewall",
     "SafetyVerdict",
     "DrugInfo",
@@ -63,6 +65,10 @@ __all__ = [
     "FirewallResult",
     "evaluate_drug_substitution",
     "naive_string_match_substitution",
+    "OpenFDAShortagesClient",
+    "ShortageShieldAgent",
+    "normalize_vlm_extraction",
+    "compute_audit_receipt_sha256",
     # Nebius Client
     "NebiusClient",
     "NebiusClientError",
