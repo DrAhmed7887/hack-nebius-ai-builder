@@ -139,4 +139,17 @@ Return strict JSON only. If a field is not legible, return null. Do not hallucin
 | Source | Endpoint | Data Used |
 |--------|----------|-----------|
 | **openFDA Drug Shortages** | `https://api.fda.gov/drug/shortages.json` | Active shortage status, estimated recovery date, reason |
-| **openFDA SPL** | `https://api.fda.gov/drug/label.json` | Active ingredients, inactive ingredients (preservatives), dosage forms,
+| **openFDA SPL** | `https://api.fda.gov/drug/label.json` | Active ingredients, inactive ingredients (preservatives), dosage forms, boxed warnings |
+| **DailyMed / ASHP** | `https://dailymed.nlm.nih.gov/`, `https://www.ashp.org/drug-shortages` | Structured Product Label contraindications and shortage interchange bulletins |
+
+---
+
+## 4. Implementation Alignment (Submitted Build)
+
+The submitted repository implements this architecture with zero external frontend dependencies and pure-stdlib deterministic safety enforcement so judges can reproduce every metric offline or connect live Nebius and Tavily keys in one command:
+
+- **Multimodal Intake & Second Opinion (`shortageshield/nebius_client.py`):** Calls `nvidia/Nemotron-3.5-Super-VL` directly at `https://api.studio.nebius.com/v1/chat/completions` (`extract_drug_label_info`, `verify_substitution_safety`).
+- **Live Regulatory Grounding (`shortageshield/nebius_client.py`):** `TavilyVerifier.search_drug_shortage_info` queries Tavily Search restricted to authoritative regulatory domains (`fda.gov`, `ashp.org`, `dailymed.nlm.nih.gov`, `accessdata.fda.gov`, `drugshortages.ca`).
+- **Zero-LLM Deterministic SafetyFirewall (`shortageshield/firewall.py`):** Pure Python 3 standard library rules enforcing concentration ratios, fail-closed unparseable/ambiguous strengths, elemental salt/lipid/depot traps, neonatal/CNS preservative blocks, and FDA renal CrCl cutoffs (`~0.04 ms` mean latency).
+- **Local Server & Standalone Cockpit (`shortageshield/cli.py`, `web/index.html`):** Offline-capable HTML5/CSS3/vanilla-JS cockpit with a native `<dialog>` blind-dose override gate plus local HTTP bridge (`GET /api/capabilities`, `/api/eval`; `POST /api/evaluate`, `/api/extract-label`, `/api/grounding`).
+- **Benchmark & Verification (`data/shortage_bench_100.json`, `outputs/eval_summary.json`, `tests/`):** 100 public FDA SPL shortage cases (`65 UNSAFE`, `15 CONDITIONAL`, `20 SAFE`) and 57 automated pytest tests.

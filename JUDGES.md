@@ -4,7 +4,7 @@ ShortageShield is a hospital drug-shortage therapeutic-substitution safety verif
 
 <!-- prettier-ignore -->
 > [!IMPORTANT]
-> You can verify the entire 100-case FDA SPL benchmark, the 33-test unit and integration suite, and the interactive clinical pharmacy cockpit locally in under 60 seconds with zero API keys or external network dependencies.
+> You can verify the entire 100-case FDA SPL benchmark, the 57-test unit/API/adversarial-audit suite, and the interactive clinical pharmacy cockpit locally in under 60 seconds with zero API keys or external network dependencies.
 
 ## Verify the build in 60 seconds
 
@@ -16,17 +16,17 @@ Follow these three commands from the repository root to reproduce every metric r
    python3 scripts/run_eval.py
    ```
 
-2. Run the automated test suite covering all 21 core unit tests plus 12 benchmark, rule-expansion, and web-cockpit integrity tests:
+2. Run the automated test suite covering all 21 core unit tests, 12 benchmark and UI integrity tests, 6 CLI/REST API tests, and 18 adversarial clinical/accessibility audit tests (`57 passed`):
 
    ```bash
    PYTHONPATH=. uv run --with pytest --with httpx --with pydantic pytest -q
    ```
 
-3. Open the offline-capable clinical pharmacy cockpit directly in any browser or serve it locally over HTTP:
+3. Launch the local ShortageShield server (cockpit + live `/api/evaluate`, `/api/extract-label`, and `/api/grounding` endpoints) or open `web/index.html` directly offline via `file://`:
 
    ```bash
-   python3 -m http.server 8000
-   # Open http://localhost:8000/web/index.html (or open web/index.html directly via file://)
+   python3 -m shortageshield.cli --serve 8080
+   # Open http://127.0.0.1:8080 (or open web/index.html directly via file://)
    ```
 
 ## Walkthrough of the 30-second logged-out cockpit
@@ -69,9 +69,12 @@ ShortageShield qualifies for two official Builder Program partner tracks in addi
 
 ## Optional live Nebius and Tavily verification
 
-If you wish to test live API calls against your own Builder Program credentials, export your keys in your shell session without modifying any repository files:
+If you wish to test live API calls against your own Builder Program credentials, export your keys in your shell session without modifying any repository files and start the local server:
 
 ```bash
 export NEBIUS_API_KEY="your-nebius-token-factory-key"
 export TAVILY_API_KEY="your-tavily-api-key"
+python3 -m shortageshield.cli --serve 8080
+# Open http://127.0.0.1:8080 to upload a vial photo/text into Nemotron 3.5 Super VL
+# or fetch live FDA/DailyMed/ASHP grounding via Tavily
 ```

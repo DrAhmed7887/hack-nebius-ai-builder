@@ -146,7 +146,8 @@ class NebiusClient:
         self,
         image_base64: Optional[str] = None,
         image_url: Optional[str] = None,
-        text_description: Optional[str] = None
+        text_description: Optional[str] = None,
+        image_mime_type: str = "image/jpeg",
     ) -> Dict[str, Any]:
         """
         Extract structured drug information from label image or text.
@@ -154,9 +155,10 @@ class NebiusClient:
         Uses Nemotron 3.5 Super VL for multimodal understanding.
         
         Args:
-            image_base64: Base64 encoded image data (optional)
+            image_base64: Base64 encoded image data or data URI (optional)
             image_url: URL to image (optional)
             text_description: Text description of label (optional)
+            image_mime_type: MIME type when image_base64 is raw base64 (default image/jpeg)
         
         Returns:
             Dict with extracted drug information
@@ -165,10 +167,15 @@ class NebiusClient:
         content_parts = []
         
         if image_base64:
+            data_url = (
+                image_base64
+                if image_base64.startswith("data:")
+                else f"data:{image_mime_type};base64,{image_base64}"
+            )
             content_parts.append({
                 "type": "image_url",
                 "image_url": {
-                    "url": f"data:image/jpeg;base64,{image_base64}"
+                    "url": data_url
                 }
             })
         elif image_url:
@@ -308,6 +315,14 @@ class TavilyVerifier:
     
     Requires TAVILY_API_KEY environment variable.
     """
+
+    AUTHORITATIVE_DOMAINS = [
+        "fda.gov",
+        "ashp.org",
+        "dailymed.nlm.nih.gov",
+        "accessdata.fda.gov",
+        "drugshortages.ca",
+    ]
     
     def __init__(self, api_key: Optional[str] = None):
         """
@@ -358,17 +373,15 @@ class TavilyVerifier:
                 max_results=5,
                 include_answer=True,
                 include_raw_content=False,
-                include_images=False
+                include_images=False,
+                include_domains=self.AUTHORITATIVE_DOMAINS,
             )
             
-            # Filter for authoritative sources
+            # Defense-in-depth domain filter for authoritative regulatory sources
             authoritative_results = []
             for result in response.get("results", []):
                 url = result.get("url", "")
-                if any(domain in url for domain in [
-                    "fda.gov", "ashp.org", "dailymed.nlm.nih.gov",
-                    "accessdata.fda.gov", "drugshortages.ca"
-                ]):
+                if any(domain in url for domain in self.AUTHORITATIVE_DOMAINS):
                     authoritative_results.append(result)
             
             return {

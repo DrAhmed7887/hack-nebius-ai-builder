@@ -236,7 +236,7 @@ class SafetyFirewall:
             return "phosphate"
         if "phenytoin" in norm or "fosphenytoin" in norm:
             return "phenytoin"
-        if "iron" in norm or "ferric gluconate" in norm:
+        if re.search(r"\biron\b", norm) or "ferric gluconate" in norm:
             return "iron"
 
         # Strip common salt descriptors for intra-ingredient comparison
@@ -461,7 +461,7 @@ class SafetyFirewall:
         # 6. Check quantitative salt equivalences (for example, norepinephrine base vs bitartrate)
         canonical = self._canonical_moiety(drug_name)
         for drug, salts in self.SALT_EQUIVALENCE.items():
-            if drug in combined_lower or drug == canonical:
+            if re.search(rf"\b{re.escape(drug)}\b", combined_lower) or drug == canonical:
                 orig_mult = salts.get(original_lower)
                 sub_mult = salts.get(substitute_lower)
                 if orig_mult is None:
@@ -542,20 +542,31 @@ class SafetyFirewall:
         self,
         drug_name: str,
         crcl: Optional[float],
+        has_renal_impairment: Optional[bool] = None,
     ) -> Optional[str]:
         """Block drugs with hard FDA SPL contraindications below a specific CrCl cutoff."""
-        if crcl is None:
+        if crcl is None and not has_renal_impairment:
             return None
 
         drug_lower = drug_name.lower()
         for drug, cutoff in self.RENAL_HARD_CONTRAINDICATIONS.items():
-            # FDA Boxed Warning for cidofovir specifies CrCl <= 55 mL/min inclusive
-            breached = (crcl <= cutoff) if drug == "cidofovir" else (crcl < cutoff)
-            if drug in drug_lower and breached:
+            if not re.search(rf"\b{re.escape(drug)}\b", drug_lower):
+                continue
+            if crcl is not None:
+                # FDA Boxed Warning for cidofovir specifies CrCl <= 55 mL/min inclusive
+                breached = (crcl <= cutoff) if drug == "cidofovir" else (crcl < cutoff)
+                if breached:
+                    op_str = "<=" if drug == "cidofovir" else "<"
+                    return (
+                        f"RENAL CONTRAINDICATION: {drug_name} is contraindicated at "
+                        f"CrCl {crcl} mL/min ({op_str} {cutoff} mL/min FDA SPL threshold)"
+                    )
+            elif has_renal_impairment and cutoff >= 30:
+                # PatientContext.renal_impairment denotes CrCl < 30 mL/min; fail closed on >=30 cutoffs
                 op_str = "<=" if drug == "cidofovir" else "<"
                 return (
-                    f"RENAL CONTRAINDICATION: {drug_name} is contraindicated at "
-                    f"CrCl {crcl} mL/min ({op_str} {cutoff} mL/min FDA SPL threshold)"
+                    f"RENAL CONTRAINDICATION: {drug_name} is contraindicated with renal impairment "
+                    f"flag set (CrCl < 30 mL/min breaches {op_str} {cutoff} mL/min FDA SPL threshold)"
                 )
         return None
 
@@ -574,7 +585,7 @@ class SafetyFirewall:
         # First check explicit CrCl
         if crcl is not None:
             for drug, cutoff in self.RENAL_CUTOFFS.items():
-                if drug in drug_lower and crcl < cutoff:
+                if re.search(rf"\b{re.escape(drug)}\b", drug_lower) and crcl < cutoff:
                     return (
                         f"Renal dose adjustment required: CrCl {crcl} mL/min < "
                         f"{cutoff} mL/min cutoff for {drug_name}"
@@ -583,8 +594,14 @@ class SafetyFirewall:
         # Fall back to boolean impairment flag
         if has_renal_impairment:
             for drug in self.RENAL_CUTOFFS:
-                if drug in drug_lower:
+                if re.search(rf"\b{re.escape(drug)}\b", drug_lower):
                     return f"Renal impairment flag set - dose adjustment required for {drug_name}"
+            for drug, cutoff in self.RENAL_HARD_CONTRAINDICATIONS.items():
+                if cutoff < 30 and re.search(rf"\b{re.escape(drug)}\b", drug_lower):
+                    return (
+                        f"Renal impairment flag set without numeric CrCl - verify CrCl >= "
+                        f"{cutoff} mL/min FDA SPL threshold before dispensing {drug_name}"
+                    )
 
         return None
 
@@ -776,6 +793,7 @@ class SafetyFirewall:
             renal_contra = self.check_renal_contraindication(
                 substitute_drug.generic_name,
                 patient_context.creatinine_clearance_ml_min,
+                patient_context.renal_impairment,
             )
             if renal_contra:
                 self.errors.append(renal_contra)
