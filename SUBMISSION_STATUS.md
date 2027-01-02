@@ -1,7 +1,7 @@
-## Live Portal Status (Verified 2027-01-01)
-- **Devpost Draft Status:** **SAVED DRAFT `#1374402`** (`Manage team` + `Project overview` + 22 `Additional info` fields saved)
-- **Direct Edit URL:** https://devpost.com/submit-to/32197-nebius-ai-builder-hackathon/manage/submissions/1374402-shortageshield/project_details/edit
-- **Staged Screenshot:** `/Users/ahmedzayed/Downloads/To-Upload/Nebius_ShortageShield_Cockpit.png`
+## Live Portal Status (Verified 2027-01-02)
+- **Devpost Submission Status:** **SUBMITTED 5/5 (`#1374402`)** (`3:2` thumbnail + 3 gallery PNGs live at `https://devpost.com/software/shortageshield`, public YouTube `https://youtu.be/gbn4Cwtnv9o`)
+- **Direct URL:** https://devpost.com/software/shortageshield
+- **Cockpit Screenshot:** `Nebius_ShortageShield_Cockpit.png` (uploaded live to Devpost gallery)
 
 ---
 
@@ -10,7 +10,7 @@
 **Deadline:** **Thursday, 11 March 2027, 21:00 CET (`3:00 PM EST`)**  
 **Repository:** `https://github.com/DrAhmed7887/hack-nebius-ai-builder` (`64/64` `pytest` passing, canonical `Apache-2.0` `LICENSE` at root, live Nebius Token Factory `outputs/nebius_live_benchmark.json` verified)  
 **Demo Script:** `docs/DEMO_SCRIPT.md` (`< 2m45s` recording guide)  
-**Staged Screenshot:** `/Users/ahmedzayed/Downloads/To-Upload/Nebius_ShortageShield_Cockpit.png`
+**Screenshot:** `Nebius_ShortageShield_Cockpit.png` (live in Devpost `#1374402` gallery)
 
 ---
 

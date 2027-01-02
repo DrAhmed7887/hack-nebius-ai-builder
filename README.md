@@ -41,6 +41,8 @@ For a step-by-step judging walkthrough, see [JUDGES.md](JUDGES.md). For complete
 
 ## Architecture and partner tracks
 
+![ShortageShield workflow architecture](docs/workflow.svg)
+
 ShortageShield separates probabilistic perception and retrieval from deterministic life-safety enforcement so a hallucinated LLM response can never bypass hard pharmacotherapy rules.
 
 ```text
